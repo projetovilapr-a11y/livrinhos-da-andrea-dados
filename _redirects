@@ -6,3 +6,11 @@
 /painel        /pages/painel-professora.html   301
 /biblioteca    /pages/biblioteca.html          301
 /catalogo      /pages/catalogo.html            301
+
+# ------------------------------------------------------------------
+# SEGURANCA: a pasta backups/ guarda o backup completo (contas,
+# bibliotecas e VENDAS dos clientes). O repositorio é privado, mas o
+# site é PUBLICO e serve os mesmos arquivos — sem esta regra qualquer
+# visitante baixaria o backup inteiro. Regra criada em 2026-12-11.
+# ------------------------------------------------------------------
+/backups/*     /404.html                       404
