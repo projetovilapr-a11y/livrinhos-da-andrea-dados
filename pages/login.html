@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar — Livrinhos da Andréa</title>
+    <!-- ===== SEO ===== -->
+    <meta name="description" content="Entre na sua conta da Vila dos Sentimentos para acessar sua biblioteca.">
+    <link rel="canonical" href="https://viladossentimentos.netlify.app/pages/login.html">
+    <meta name="robots" content="index, follow">
+    <meta property="og:site_name" content="Livrinhos da Andréa">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Entre na sua conta da Vila dos Sentimentos para acessar sua biblioteca.">
+    <meta property="og:description" content="Entre na sua conta da Vila dos Sentimentos para acessar sua biblioteca.">
+    <meta property="og:url" content="https://viladossentimentos.netlify.app/pages/login.html">
+    <meta property="og:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <meta property="og:locale" content="pt_BR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Livrinhos da Andréa">
+    <meta name="twitter:description" content="Entre na sua conta da Vila dos Sentimentos para acessar sua biblioteca.">
+    <meta name="twitter:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <link rel="apple-touch-icon" href="/assets/img/favicon.png">
+    <!-- ===== /SEO ===== -->
+    <script src="../js/protecao.js" defer></script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+    <style>
+        .auth-toggle {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+        .auth-toggle a {
+            color: var(--rosa-600);
+            font-weight: bold;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        .btn-teacher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: orange;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            opacity: 0.8;
+            z-index: 100;
+        }
+        /* telas baixas: o botao nao pode cobrir o formulario */
+        @media (max-height: 520px) {
+            .btn-teacher { top: 10px; right: 10px; }
+        }
+    </style>
+    <script src="../js/config.js"></script>
+    <script src="../js/cripto.js"></script>
+    <script src="../js/db.js"></script>
+    <script src="../js/formatador.js"></script>
+    <script src="../js/icones.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/catalogo-dados.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/stripe-mock.js"></script>
+</head>
+<body style="background: var(--creme-200); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0;">
+    <div class="form-container" style="max-width:400px;">
+        <div style="text-align:center; margin-bottom:26px;">
+            <img decoding="async" loading="lazy" src="../assets/img/esquilo.webp" width="80" alt="Mascote Tico" style="margin: 0 auto" draggable="false" onerror="this.src='../assets/svg/mascote.svg'">
+            <h2 id="auth-title">Entrar na Vila</h2>
+        </div>
+
+        <form id="auth-form">
+            <div id="register-fields" style="display:none">
+                <div class="form-group">
+                    <label>Nome Completo</label>
+                    <input type="text" id="reg-name" placeholder="Ex: Maria Silva">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>E-mail</label>
+                <input type="email" id="auth-email" required placeholder="email@exemplo.com">
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <div style="position:relative; display:flex; align-items:center;">
+                    <input type="password" id="auth-password" required placeholder="******" style="padding-right:45px">
+                    <button type="button" id="toggle-password" aria-label="Mostrar ou ocultar senha" style="position:absolute; right:10px; background:none; color:var(--marrom-500); cursor:pointer; display:flex; align-items:center;">
+                        <i data-icone="olho"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primario" style="width:100%; font-size:1.2rem;" id="auth-btn">Entrar</button>
+        </form>
+
+        <div class="auth-toggle">
+            <span id="toggle-text">Não tem conta?</span>
+            <a id="toggle-auth">Cadastre-se aqui!</a>
+        </div>
+    </div>
+
+    <a href="painel-professora.html" class="btn-teacher" style="text-decoration:none; font-family:var(--fonte-titulo); font-weight:600;">
+        <i data-icone="cadeado" style="width:14px"></i> Área Restrita
+    </a>
+
+    <script>
+(async function () {
+    const API = window.LDA.API;
+    const UI = window.LDA.UI;
+    const hidratarIcones = window.LDA.hidratarIcones;
+    const icone = window.LDA.icone;
+
+        
+        
+        
+
+        hidratarIcones();
+        await API.init();
+
+        // se já está logado, vai direto pra biblioteca
+        if (API.getCurrentUser()) location.replace('biblioteca.html');
+
+        // aviso vindo de outra página (ex.: precisa de login para comprar)
+        const aviso = sessionStorage.getItem('lda_aviso');
+        if (aviso) { sessionStorage.removeItem('lda_aviso'); UI.showToast(aviso, 'aviso'); }
+
+        let isLogin = true;
+        const form = document.getElementById('auth-form');
+        const toggleBtn = document.getElementById('toggle-auth');
+        const regFields = document.getElementById('register-fields');
+        const authTitle = document.getElementById('auth-title');
+        const authBtn = document.getElementById('auth-btn');
+        const toggleText = document.getElementById('toggle-text');
+
+        // Mostrar/Ocultar Senha
+        const passInput = document.getElementById('auth-password');
+        const togglePass = document.getElementById('toggle-password');
+        togglePass.addEventListener('click', () => {
+            const mostrando = passInput.type === 'text';
+            passInput.type = mostrando ? 'password' : 'text';
+            togglePass.innerHTML = icone(mostrando ? 'olho' : 'olho-fechado');
+        });
+
+        toggleBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            isLogin = !isLogin;
+            regFields.style.display = isLogin ? 'none' : 'block';
+            authTitle.innerText = isLogin ? 'Entrar na Vila' : 'Criar Conta';
+            authBtn.innerText = isLogin ? 'Entrar' : 'Cadastrar';
+            toggleText.innerText = isLogin ? 'Não tem conta?' : 'Já tem conta?';
+            toggleBtn.innerText = isLogin ? 'Cadastre-se aqui!' : 'Faça login!';
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            authBtn.disabled = true;
+
+            try {
+                if (isLogin) {
+                    await API.login(email, password);
+                } else {
+                    const name = document.getElementById('reg-name').value;
+                    await API.register({ name, email, password });
+                    UI.showToast('Conta criada! Bem-vindo(a) à Vila!', 'sucesso');
+                }
+                const destino = sessionStorage.getItem('lda_redirect');
+                sessionStorage.removeItem('lda_redirect');
+                location.href = destino || 'biblioteca.html';
+            } catch (err) {
+                UI.showToast(err.message, 'erro');
+                authBtn.disabled = false;
+            }
+        });
+    
+})();
+</script>
+</body>
+</html>

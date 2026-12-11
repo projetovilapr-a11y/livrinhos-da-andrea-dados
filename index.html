@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Livrinhos da Andréa</title>
+    <!-- ===== dados estruturados ===== -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Livrinhos da Andréa",
+      "url": "https://viladossentimentos.netlify.app/",
+      "inLanguage": "pt-BR",
+      "description": "Livros da Vila dos Sentimentos: cada sentimento tem um lugar."
+    }
+    </script>
+    <link rel="preload" as="image" href="assets/img/capa-vila-sentimentos.webp">
+    <!-- ===== SEO ===== -->
+    <meta name="description" content="Livrinhos da Andréa: livros infantis, pré-adolescentes e de reflexão da Vila dos Sentimentos. Leia online, em qualquer dispositivo.">
+    <link rel="canonical" href="https://viladossentimentos.netlify.app/">
+    <meta name="robots" content="index, follow">
+    <meta property="og:site_name" content="Livrinhos da Andréa">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Livrinhos da Andréa">
+    <meta property="og:description" content="Livrinhos da Andréa: livros infantis, pré-adolescentes e de reflexão da Vila dos Sentimentos. Leia online, em qualquer dispositivo.">
+    <meta property="og:url" content="https://viladossentimentos.netlify.app/">
+    <meta property="og:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <meta property="og:locale" content="pt_BR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Livrinhos da Andréa">
+    <meta name="twitter:description" content="Livrinhos da Andréa: livros infantis, pré-adolescentes e de reflexão da Vila dos Sentimentos. Leia online, em qualquer dispositivo.">
+    <meta name="twitter:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <link rel="apple-touch-icon" href="/assets/img/favicon.png">
+    <!-- ===== /SEO ===== -->
+    <script src="js/protecao.js" defer></script>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="assets/img/favicon.png">
+    <script src="js/config.js"></script>
+    <script src="js/cripto.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/formatador.js"></script>
+    <script src="js/icones.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/catalogo-dados.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/stripe-mock.js"></script>
+</head>
+<body>
+    <header>
+        <div class="container nav-wrapper">
+            <a href="index.html" class="logo">
+                <span class="livrinhos">Livrinhos</span> <span class="da-andrea">da Andréa</span>
+                <img decoding="async" loading="lazy" src="assets/img/esquilo.webp" width="36" height="36" alt="Mascote Tico" onerror="this.src='assets/svg/mascote.svg'">
+            </a>
+            <button class="btn-icone" id="menu-mobile" aria-label="Menu">
+                <i data-icone="menu"></i>
+            </button>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="index.html" class="active">Home</a></li>
+                    <li><a href="pages/catalogo.html">Explorar</a></li>
+                    <li><a href="pages/biblioteca.html">Minha Biblioteca</a></li>
+                    <li><a href="pages/login.html" id="login-link">Entrar</a></li>
+                    <li><a href="pages/perfil.html" id="user-link" style="display:none">Meu Perfil</a></li>
+                    <li><button id="logout-btn" style="display:none" class="btn btn-contorno">Sair</button></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <a class="pular-para-conteudo" href="#conteudo">Pular para o conteúdo</a>
+    <main id="conteudo">
+        <section class="hero">
+            <div class="blob" style="width:400px; height:400px; background:var(--amarelo-100); top:-100px; left:-100px;"></div>
+            <div class="blob" style="width:300px; height:300px; background:var(--rosa-100); bottom:0; right:0;"></div>
+
+            <div class="container hero-content">
+                <div class="hero-images">
+                        <img decoding="async" loading="lazy" width="963" height="1600" src="assets/img/menina-principal.webp" class="animate-float hero-img" alt="Menina Principal" onerror="this.src='assets/svg/mascote.svg'" fetchpriority="high">
+                        <img decoding="async" loading="lazy" width="1244" height="1380" src="assets/img/esquilo.webp" class="animate-float hero-img" style="height: 200px" alt="Tico" onerror="this.src='assets/svg/mascote.svg'" fetchpriority="high">
+                    </div>
+                <h1 class="hero-title">Livrinhos <span class="text-rosa-600">da Andréa</span></h1>
+                <span class="hero-subtitle">Bem-vindo à nossa Vila Mágica de Histórias!</span>
+                <div class="hero-btns">
+                    <a href="pages/catalogo.html" class="btn btn-primario">Explorar livros</a>
+                    <a href="pages/biblioteca.html" class="btn btn-secundario">Minha biblioteca</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="container section-padding">
+            <div class="shelf">
+                <div class="titulo-secao">
+                    <div class="chip-secao selo-infantil">Para os Pequenos</div>
+                    <div class="linha-secao"></div>
+                </div>
+                <div class="book-grid" id="shelf-infantil"></div>
+            </div>
+            <div class="shelf">
+                <div class="titulo-secao">
+                    <div class="chip-secao selo-pre">Descobrindo o Mundo</div>
+                    <div class="linha-secao"></div>
+                </div>
+                <div class="book-grid" id="shelf-pre"></div>
+            </div>
+            <div class="shelf">
+                <div class="titulo-secao">
+                    <div class="chip-secao selo-adol">Novos Horizontes</div>
+                    <div class="linha-secao"></div>
+                </div>
+                <div class="book-grid" id="shelf-adolescente"></div>
+            </div>
+            <div class="shelf">
+                <div class="titulo-secao">
+                    <div class="chip-secao selo-adulto">Reflexões</div>
+                    <div class="linha-secao"></div>
+                </div>
+                <div class="book-grid" id="shelf-adulto"></div>
+            </div>
+        </section>
+
+        <section class="container section-padding como-funciona">
+            <div class="titulo-secao" style="justify-content:center; margin-bottom:var(--e7)">
+                <div class="chip-secao" style="background:var(--marrom-700); color:var(--branco)">Como Funciona?</div>
+            </div>
+            <div class="funciona-grid">
+                <div class="funciona-card">
+                    <div class="funciona-icon-wrap" style="background:var(--rosa-100)">
+                        <i data-icone="busca" style="color:var(--rosa-600); width:48px; height:48px"></i>
+                    </div>
+                    <h3 style="font-size:var(--fs-lg); font-weight:600">1. Escolha seu Livro</h3>
+                    <p class="text-suave" style="max-width:30ch; margin-inline:auto">Navegue pelo nosso catálogo mágico e escolha a história que mais combina com você.</p>
+                </div>
+                <div class="funciona-card">
+                    <div class="funciona-icon-wrap" style="background:var(--azul-100)">
+                        <i data-icone="cartao" style="color:var(--azul-600); width:48px; height:48px"></i>
+                    </div>
+                    <h3 style="font-size:var(--fs-lg); font-weight:600">2. Adquira a Obra</h3>
+                    <p class="text-suave" style="max-width:30ch; margin-inline:auto">Compre o livro avulso de forma simples e segura.</p>
+                </div>
+                <div class="funciona-card">
+                    <div class="funciona-icon-wrap" style="background:var(--amarelo-100)">
+                        <i data-icone="ler" style="color:var(--marrom-700); width:48px; height:48px"></i>
+                    </div>
+                    <h3 style="font-size:var(--fs-lg); font-weight:600">3. Leia no Site</h3>
+                    <p class="text-suave" style="max-width:30ch; margin-inline:auto">O livro entra na sua biblioteca e você pode ler onde quiser, quando quiser!</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-grid">
+            <div>
+                <div class="logo" style="color: var(--creme-100); margin-bottom: var(--e3);">
+                    <span class="livrinhos">Livrinhos</span> <span class="da-andrea" style="color:var(--rosa-200)">da Andréa</span>
+                </div>
+                <p class="text-suave">Transformando a leitura em uma jornada mágica para todas as idades.</p>
+            </div>
+            <div>
+                <h4>Links Úteis</h4>
+                <ul class="footer-links">
+                    <li><a href="pages/sobre.html">Sobre a Andréa e a Vila</a></li>
+                    <li><a href="pages/contato.html">Contato</a></li>
+                    <li><a href="pages/faq.html">FAQ</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Legal</h4>
+                <ul class="footer-links">
+                    <li><a href="pages/privacidade.html">Privacidade</a></li>
+                    <li><a href="pages/termos.html">Termos de Uso</a></li>
+                    <li><a href="pages/reembolso.html">Reembolso</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            <div style="margin-bottom: var(--e2)">
+                &copy; 2026 Livrinhos da Andréa.
+            </div>
+            <div style="font-weight: 600; opacity: 0.9">
+                Criado por Andréa Martins, Ricardo Zehyr e Paulo Renato.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+(async function () {
+    const API = window.LDA.API;
+    const UI = window.LDA.UI;
+    const hidratarIcones = window.LDA.hidratarIcones;
+
+        
+        
+        
+
+        hidratarIcones();
+        window.__LDA_USER__ = API.getCurrentUser();
+        UI.aplicarEstadoHeader();
+
+        // chip do modo Acesso Liberado (só aparece quando ativo)
+        if (API.modoTesteAtivo()) {
+            const chip = document.createElement('div');
+            chip.className = 'chip-teste';
+            chip.innerHTML = '<i data-icone="varinha"></i> Acesso Liberado — testes';
+            document.body.appendChild(chip);
+            hidratarIcones();
+        }
+
+        await API.init();
+
+        function cardLivro(book, infoFaixa) {
+            return `
+                <a href="pages/livro.html?id=${encodeURIComponent(book.id)}" class="card-livro">
+                    ${UI.imgTag(book.cover || '', 'Capa do livro ' + book.title, 'cover')}
+                    <div class="info">
+                        <span class="selo-faixa ${infoFaixa.classe}">${infoFaixa.nome}</span>
+                        <h3 class="title">${UI.esc(book.title)}</h3>
+                        <p class="price">${UI.formatarPreco(book.price)}</p>
+                    </div>
+                </a>
+            `;
+        }
+
+        async function renderShelf(age, elementId) {
+            const books = await API.listBooks({ age });
+            const container = document.getElementById(elementId);
+            const infoFaixa = UI.faixas[age];
+            container.innerHTML = books.map(book => cardLivro(book, infoFaixa)).join('');
+        }
+
+        /* ESQUELETO_HOME: mostra plaquinhas de carregando enquanto o catalogo chega */
+        ['shelf-infantil', 'shelf-pre', 'shelf-adolescente', 'shelf-adulto'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el && !el.innerHTML.trim()) el.innerHTML = "<div class=\"card-livro esqueleto-card\"><div class=\"esqueleto esqueleto-capa\"></div><div class=\"esqueleto esqueleto-linha caixa\"></div><div class=\"esqueleto esqueleto-linha\"></div><div class=\"esqueleto esqueleto-linha\"></div></div><div class=\"card-livro esqueleto-card\"><div class=\"esqueleto esqueleto-capa\"></div><div class=\"esqueleto esqueleto-linha caixa\"></div><div class=\"esqueleto esqueleto-linha\"></div><div class=\"esqueleto esqueleto-linha\"></div></div><div class=\"card-livro esqueleto-card\"><div class=\"esqueleto esqueleto-capa\"></div><div class=\"esqueleto esqueleto-linha caixa\"></div><div class=\"esqueleto esqueleto-linha\"></div><div class=\"esqueleto esqueleto-linha\"></div></div>";
+        });
+        await renderShelf('infantil', 'shelf-infantil');
+        await renderShelf('pre', 'shelf-pre');
+        await renderShelf('adolescente', 'shelf-adolescente');
+        await renderShelf('adulto', 'shelf-adulto');
+
+        document.getElementById('menu-mobile').addEventListener('click', () => UI.toggleMenu());
+    
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+/* Centralização Geral */
+.container {
+    max-width: 1200px !important;
+    margin-inline: auto !important;
+    padding-inline: 24px !important;
+}
+
+/* Seção Como Funciona */
+.como-funciona {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.como-funciona .titulo-secao {
+    text-align: center !important;
+    margin-inline: auto !important;
+    margin-bottom: 48px !important;
+    justify-content: center !important;
+}
+
+.funciona-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 24px !important;
+    max-width: 1000px !important;
+    margin-inline: auto !important;
+    width: 100%;
+}
+
+.funciona-card {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    padding: 32px 24px !important;
+}
+
+/* Ícones dos Passos */
+.funciona-icon-wrap {
+    width: 96px !important;
+    height: 96px !important;
+    display: grid !important;
+    place-items: center !important;
+    margin-bottom: 16px !important;
+}
+
+.funciona-icon-wrap svg {
+    width: 48px !important;
+    height: 48px !important;
+    stroke-width: 2.25 !important;
+    opacity: 1 !important;
+}
+
+/* Cores específicas dos ícones */
+.funciona-card:nth-child(1) .funciona-icon-wrap svg { color: #D63F7E !important; }
+.funciona-card:nth-child(2) .funciona-icon-wrap svg { color: #46709F !important; }
+.funciona-card:nth-child(3) .funciona-icon-wrap svg { color: #8B4513 !important; }
+
+/* Rodapé */
+footer .container {
+    display: grid !important;
+    grid-template-columns: 1.4fr 1fr 1fr !important;
+    gap: 48px !important;
+    max-width: 1000px !important;
+    margin-inline: auto !important;
+}
+
+footer .logo .livrinhos { color: #FFF8EA !important; }
+footer .logo .da-andrea { color: #FFD3E4 !important; }
+
+footer h4 { 
+    color: #F2DB5A !important; 
+    font-family: 'Fredoka', sans-serif !important;
+}
+
+footer p, footer .footer-links a { 
+    color: #F6E6D3 !important; 
+    opacity: 1 !important; 
+}
+
+footer .footer-links a:hover { 
+    color: #F2DB5A !important; 
+}
+
+.copyright { 
+    color: #F6E6D3 !important; 
+    text-align: center !important; 
+    margin-inline: auto !important;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .funciona-grid {
+        grid-template-columns: 1fr !important;
+    }
+    
+    footer .container {
+        grid-template-columns: 1fr !important;
+        text-align: center !important;
+    }
+    
+    footer .logo {
+        justify-content: center !important;
+    }
+}

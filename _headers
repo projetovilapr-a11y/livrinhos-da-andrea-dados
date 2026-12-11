@@ -1,0 +1,30 @@
+# ------------------------------------------------------------------
+# Cache dos arquivos do site
+# ------------------------------------------------------------------
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+
+# conteudo dos livros e dos Bobbie Goods: nunca muda com o mesmo nome
+/data/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# codigo e estilo: uma semana (o Netlify revalida rapido)
+/js/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/css/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# imagens: um mes
+/assets/*
+  Cache-Control: public, max-age=2592000
+
+# paginas: sempre fresh (para aparecer o catalogo novo na hora)
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/pages/*
+  Cache-Control: public, max-age=0, must-revalidate

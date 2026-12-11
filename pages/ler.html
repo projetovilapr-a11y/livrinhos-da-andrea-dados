@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Abrindo o livro… — Livrinhos da Andréa</title>
+    <!-- ===== SEO ===== -->
+    <meta name="description" content="Leitura do livro na Vila dos Sentimentos — vire as páginas como em um livro de verdade.">
+    <link rel="canonical" href="https://viladossentimentos.netlify.app/pages/ler.html">
+    <meta name="robots" content="index, follow">
+    <meta property="og:site_name" content="Livrinhos da Andréa">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Leitura do livro na Vila dos Sentimentos — vire as páginas como em um livro de verdade.">
+    <meta property="og:description" content="Leitura do livro na Vila dos Sentimentos — vire as páginas como em um livro de verdade.">
+    <meta property="og:url" content="https://viladossentimentos.netlify.app/pages/ler.html">
+    <meta property="og:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <meta property="og:locale" content="pt_BR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Livrinhos da Andréa">
+    <meta name="twitter:description" content="Leitura do livro na Vila dos Sentimentos — vire as páginas como em um livro de verdade.">
+    <meta name="twitter:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <link rel="apple-touch-icon" href="/assets/img/favicon.png">
+    <!-- ===== /SEO ===== -->
+    <script src="../js/protecao.js" defer></script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+    <style>
+        body { margin:0; background:var(--marrom-900); min-height:100vh; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+        .abrindo { text-align:center; color:var(--creme-100); font-family:var(--fonte-titulo); }
+        .abrindo img { margin:0 auto 18px; animation:pulsar 1.4s ease-in-out infinite; }
+        .abrindo h2 { color:var(--creme-100); margin-bottom:6px; }
+        .abrindo p { color:var(--marrom-300); font-family:var(--fonte-texto); }
+        .spinner { width:46px; height:46px; margin:18px auto 0; border-radius:50%;
+            border:4px solid rgba(255,248,234,.18); border-top-color:var(--amarelo-500);
+            animation:girar .9s linear infinite; }
+        @keyframes pulsar { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+        @keyframes girar { to{transform:rotate(360deg)} }
+    </style>
+    <script src="../js/config.js"></script>
+    <script src="../js/cripto.js"></script>
+    <script src="../js/db.js"></script>
+    <script src="../js/formatador.js"></script>
+    <script src="../js/icones.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/catalogo-dados.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/stripe-mock.js"></script>
+</head>
+<body>
+    <div class="abrindo" id="tela-abertura">
+        <img decoding="async" loading="lazy" src="../assets/img/esquilo.webp" width="110" alt="Tico preparando o livro" onerror="this.style.display='none'">
+        <h2 id="abrindo-titulo">Abrindo o seu livro…</h2>
+        <p id="abrindo-status">Preparando as páginas mágicas</p>
+        <div class="spinner" id="abrindo-spinner"></div>
+    </div>
+
+    <script>
+(async function () {
+    const API = window.LDA.API;
+    const UI = window.LDA.UI;
+
+        
+        
+
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('id');
+
+        function falha(mensagem, destino = 'biblioteca.html') {
+            sessionStorage.setItem('lda_aviso', mensagem);
+            location.replace(destino);
+        }
+
+        try {
+            if (!id) { falha('Nenhum livro foi indicado para leitura.'); throw new Error('stop'); }
+
+            await API.init();
+
+            const livro = await API.getBook(id);
+            if (!livro) { falha('Este livro não está mais no catálogo da Vila.'); throw new Error('stop'); }
+
+            const user = API.getCurrentUser();
+            const modoTeste = API.modoTesteAtivo();
+            const possui = await API.possuiLivro(livro.id);
+
+            if (!possui) {
+                if (user) { falha('Este livro ainda não está na sua biblioteca.', 'livro.html?id=' + encodeURIComponent(livro.id)); }
+                else if (modoTeste) { falha('No modo de testes, adquira o livro primeiro (é instantâneo e grátis).', 'livro.html?id=' + encodeURIComponent(livro.id)); }
+                else { sessionStorage.setItem('lda_redirect', 'ler.html?id=' + encodeURIComponent(livro.id)); falha('Entre na sua conta para ler seus livros.', 'login.html'); }
+                throw new Error('stop');
+            }
+
+            const titulo = document.getElementById('abrindo-titulo');
+            titulo.textContent = livro.title;
+            document.title = livro.title + ' — Livrinhos da Andréa';
+
+            const status = document.getElementById('abrindo-status');
+            status.textContent = 'Buscando as páginas na estante…';
+
+            const conteudo = await API.getConteudo(livro.id);
+            status.textContent = 'Desembrulhando as ilustrações…';
+
+            if (!conteudo) { falha('O conteúdo deste livro não pôde ser carregado.'); throw new Error('stop'); }
+
+            /* o documento vira o livro — dados apenas em memória */
+            window.__LDA_BOOK__ = conteudo;
+
+            const escAtrib = s => String(s ?? '').replace(/&/g, '&' + 'amp;').replace(/"/g, '&' + 'quot;').replace(/</g, '&' + 'lt;');
+
+            let doc;
+            if (conteudo.formato === 'vila') {
+                doc = '<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n' +
+                    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' +
+                    '<title>' + escAtrib(livro.title) + ' — Livrinhos da Andréa</title>\n' +
+                    '<meta name="theme-color" content="#8c5c34">\n' +
+                    '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Ctext y=\'.9em\' font-size=\'90\'%3E%E2%9D%A7%3C/text%3E%3C/svg%3E">\n' +
+                    '<style>' + (conteudo.css || '') + '</style>\n</head>\n<body>\n' +
+                    (conteudo.body || '') + '\n' +
+                    '<script src="' + new URL('../js/motor-runtime.js', location.href).href + '"><' + '/script>\n' +
+                    '</body>\n</html>';
+            } else if (conteudo.formato === 'html') {
+                doc = conteudo.html || (conteudo.body ? '<!doctype html><html><head><meta charset="utf-8"><style>' + (conteudo.css || '') + '</style></head><body>' + conteudo.body + '</body></html>' : null);
+                if (!doc) { falha('O conteúdo deste livro está em um formato desconhecido.'); throw new Error('stop'); }
+            } else if (conteudo.formato === 'legado' && Array.isArray(conteudo.pages)) {
+                doc = null; // tratado adiante
+            } else {
+                falha('O conteúdo deste livro está em um formato desconhecido.');
+                throw new Error('stop');
+            }
+
+            if (doc) {
+                document.open();
+                document.write(doc);
+                document.close();
+            } else {
+                /* Leitor legado (livros antigos de demonstração: página de
+                   imagem + página de texto). Mesmo ambiente da Vila. */
+                const paginas = conteudo.pages;
+                const pares = [];
+                for (const p of paginas) pares.push(p);
+                let idxL = 0;
+                const docLegado = '<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n' +
+                    '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+                    '<title>' + escAtrib(livro.title) + ' — Livrinhos da Andréa</title>\n' +
+                    '<style>body{margin:0;height:100vh;overflow:hidden;background:#3d2a20;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif}' +
+                    '.lwrap{display:flex;gap:18px;max-width:min(1100px,94vw);height:min(620px,88vh);width:100%}' +
+                    '.folha{flex:1;background:#fff8e9;border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.45);overflow:auto;display:flex;align-items:center;justify-content:center;padding:26px}' +
+                    '.folha img{max-width:100%;max-height:100%;object-fit:contain}' +
+                    '.folha p{font-size:clamp(15px,2.2vw,22px);line-height:1.7;color:#54351e;text-align:left}' +
+                    '.nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;background:rgba(255,248,234,.95);padding:12px 22px;border-radius:99px;box-shadow:0 8px 20px rgba(0,0,0,.4)}' +
+                    '.nav button{border:none;background:#8b4513;color:#fff8e9;border-radius:99px;padding:10px 18px;font:600 15px system-ui;cursor:pointer}' +
+                    '.nav button:disabled{opacity:.4;cursor:default}' +
+                    '.nav span{font:600 14px system-ui;color:#54351e;min-width:90px;text-align:center}' +
+                    'a.sair{color:#fff8e9;text-decoration:none;font:600 14px system-ui;padding:10px 14px}</style></head>\n<body>\n' +
+                    '<div class="lwrap"><div class="folha" id="fl"></div><div class="folha" id="fr"></div></div>\n' +
+                    '<nav class="nav"><button id="pv">‹ Anterior</button><span id="ct"></span><button id="nx">Próxima ›</button><a class="sair" href="' + new URL('biblioteca.html', location.href).href + '">Sair</a></nav>\n' +
+                    '<script>window.__LDA_LEGADO__=' + JSON.stringify(pares).replace(/<\//g, '<\\/') + ';<' + '/script>\n' +
+                    '<' + 'script>var i=0;function render(){var p=window.__LDA_LEGADO__||[];' +
+                    'document.getElementById("fl").innerHTML=p[i]&&p[i].img?\'<img decoding="async" loading="lazy" src="\'+p[i].img+\'" alt="Ilustração">\':\'<span style="font-size:40px;color:#9c6746">❧</span>\';' +
+                    'document.getElementById("fr").innerHTML=p[i]?\'<p>\'+(p[i].text||"")+"</p>":"";' +
+                    'document.getElementById("ct").textContent="Página "+(i+1)+" / "+p.length;' +
+                    'document.getElementById("pv").disabled=i<=0;document.getElementById("nx").disabled=i>=p.length-1;}' +
+                    'document.getElementById("pv").onclick=function(){if(i>0){i--;render();}};' +
+                    'document.getElementById("nx").onclick=function(){if(i<window.__LDA_LEGADO__.length-1){i++;render();}};' +
+                    'render();<' + '/script>\n</body>\n</html>';
+                document.open();
+                document.write(docLegado);
+                document.close();
+            }
+        } catch (e) {
+            if (e && e.message === 'stop') { /* redirect já feito */ }
+            else {
+                console.error(e);
+                const st = document.getElementById('abrindo-status');
+                if (st) st.textContent = 'Não foi possível abrir o livro: ' + (e.message || 'erro desconhecido');
+                const sp = document.getElementById('abrindo-spinner');
+                if (sp) sp.style.display = 'none';
+                const t = document.getElementById('abrindo-titulo');
+                if (t) t.textContent = 'Ops…';
+                setTimeout(() => falha('Não foi possível abrir este livro agora. Tente novamente.', 'biblioteca.html'), 2600);
+            }
+        }
+    
+})();
+</script>
+</body>
+</html>

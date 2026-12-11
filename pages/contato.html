@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contato — Livrinhos da Andréa</title>
+    <!-- ===== SEO ===== -->
+    <meta name="description" content="Fale com a Andréa: dúvidas, sugestões e pedidos sobre os livros da Vila dos Sentimentos.">
+    <link rel="canonical" href="https://viladossentimentos.netlify.app/pages/contato.html">
+    <meta name="robots" content="index, follow">
+    <meta property="og:site_name" content="Livrinhos da Andréa">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Fale com a Andréa">
+    <meta property="og:description" content="Fale com a Andréa: dúvidas, sugestões e pedidos sobre os livros da Vila dos Sentimentos.">
+    <meta property="og:url" content="https://viladossentimentos.netlify.app/pages/contato.html">
+    <meta property="og:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <meta property="og:locale" content="pt_BR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Livrinhos da Andréa">
+    <meta name="twitter:description" content="Fale com a Andréa: dúvidas, sugestões e pedidos sobre os livros da Vila dos Sentimentos.">
+    <meta name="twitter:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <link rel="apple-touch-icon" href="/assets/img/favicon.png">
+    <!-- ===== /SEO ===== -->
+    <script src="../js/protecao.js" defer></script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+    <script src="../js/config.js"></script>
+    <script src="../js/cripto.js"></script>
+    <script src="../js/db.js"></script>
+    <script src="../js/formatador.js"></script>
+    <script src="../js/icones.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/catalogo-dados.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/stripe-mock.js"></script>
+</head>
+<body>
+    <header>
+        <div class="container nav-wrapper">
+            <a href="../index.html" class="logo">
+                <img decoding="async" loading="lazy" src="../assets/img/esquilo.webp" width="40" height="40" alt="Mascote Tico" onerror="this.src='../assets/svg/mascote.svg'">
+                <span class="livrinhos">Livrinhos</span> <span class="da-andrea">da Andrea</span>
+            </a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="catalogo.html">Explorar</a></li>
+                    <li><a href="biblioteca.html">Minha Biblioteca</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <a class="pular-para-conteudo" href="#conteudo">Pular para o conteúdo</a>
+    <main id="conteudo" class="container" style="padding: 40px 0;">
+        <h1 class="shelf-title"><span class="wood-plaque">Fale</span> Conosco</h1>
+        <div class="form-container" style="max-width:560px;">
+            <p class="text-suave" style="margin-bottom:18px;">Dúvidas sobre compras, leitura ou parcerias? A Tico entrega sua mensagem direto para a Andréa!</p>
+            <form id="form-contato">
+                <div class="form-group">
+                    <label>Seu nome</label>
+                    <input type="text" id="contato-nome" required placeholder="Como você se chama?">
+                </div>
+                <div class="form-group">
+                    <label>Seu e-mail</label>
+                    <input type="email" id="contato-email" required placeholder="email@exemplo.com">
+                </div>
+                <div class="form-group">
+                    <label>Mensagem</label>
+                    <textarea id="contato-msg" rows="5" required placeholder="Escreva sua mensagem…"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primario" style="width:100%;">
+                    <i data-icone="envio"></i> Enviar mensagem
+                </button>
+            </form>
+            <p class="small-note" style="text-align:center;">Prefere e-mail direto? Escreva para <strong>contato@livrinhosdaandrea.com.br</strong></p>
+        </div>
+    </main>
+
+    <script>
+(async function () {
+    const hidratarIcones = window.LDA.hidratarIcones;
+
+        
+        hidratarIcones();
+        document.getElementById('form-contato').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nome = document.getElementById('contato-nome').value;
+            const email = document.getElementById('contato-email').value;
+            const msg = document.getElementById('contato-msg').value;
+            const assunto = encodeURIComponent('Contato pelo site — ' + nome);
+            const corpo = encodeURIComponent(msg + '\n\n— ' + nome + ' (' + email + ')');
+            location.href = 'mailto:contato@livrinhosdaandrea.com.br?subject=' + assunto + '&body=' + corpo;
+        });
+    
+})();
+</script>
+</body>
+</html>

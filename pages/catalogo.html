@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Grande Catálogo — Livrinhos da Andréa</title>
+    <!-- ===== SEO ===== -->
+    <meta name="description" content="O grande catálogo da Vila dos Sentimentos: todos os livros da Andréa por faixa etária, com preço, sinopse e páginas.">
+    <link rel="canonical" href="https://viladossentimentos.netlify.app/pages/catalogo.html">
+    <meta name="robots" content="index, follow">
+    <meta property="og:site_name" content="Livrinhos da Andréa">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="O grande catálogo da Vila dos Sentimentos">
+    <meta property="og:description" content="O grande catálogo da Vila dos Sentimentos: todos os livros da Andréa por faixa etária, com preço, sinopse e páginas.">
+    <meta property="og:url" content="https://viladossentimentos.netlify.app/pages/catalogo.html">
+    <meta property="og:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <meta property="og:locale" content="pt_BR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Livrinhos da Andréa">
+    <meta name="twitter:description" content="O grande catálogo da Vila dos Sentimentos: todos os livros da Andréa por faixa etária, com preço, sinopse e páginas.">
+    <meta name="twitter:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <link rel="apple-touch-icon" href="/assets/img/favicon.png">
+    <!-- ===== /SEO ===== -->
+    <script src="../js/protecao.js" defer></script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+    <script src="../js/config.js"></script>
+    <script src="../js/cripto.js"></script>
+    <script src="../js/db.js"></script>
+    <script src="../js/formatador.js"></script>
+    <script src="../js/icones.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/catalogo-dados.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/stripe-mock.js"></script>
+</head>
+<body>
+    <header>
+        <div class="container nav-wrapper">
+            <a href="../index.html" class="logo">
+                <img decoding="async" loading="lazy" src="../assets/img/esquilo.webp" width="40" height="40" alt="Mascote Tico" onerror="this.src='../assets/svg/mascote.svg'">
+                <span class="livrinhos">Livrinhos</span> <span class="da-andrea">da Andrea</span>
+            </a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="catalogo.html" class="active">Explorar</a></li>
+                    <li><a href="biblioteca.html">Minha Biblioteca</a></li>
+                    <li><a href="login.html" id="login-link">Entrar</a></li>
+                    <li><a href="perfil.html" id="user-link" style="display:none">Meu Perfil</a></li>
+                    <li><button id="logout-btn" style="display:none" class="btn btn-contorno">Sair</button></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <a class="pular-para-conteudo" href="#conteudo">Pular para o conteúdo</a>
+    <main id="conteudo" class="container" style="padding: 40px 0;">
+        <h1 class="shelf-title"><span class="wood-plaque">O Grande Catálogo</span> da Vila</h1>
+
+        <div style="display:flex; gap:15px; margin-bottom:30px; flex-wrap:wrap; align-items:center;">
+            <input type="text" id="search-input" placeholder="Buscar livro..." style="padding:10px 18px; border-radius:20px; border:2px solid var(--linha); font-family:var(--fonte-texto); flex:1; min-width:200px; max-width:420px;">
+            <select id="age-filter" style="padding:10px; border-radius:20px; border:2px solid var(--linha); font-family:var(--fonte-texto);">
+                <option value="">Todas as Idades</option>
+                <option value="infantil">Infantil</option>
+                <option value="pre">Pré-adolescente</option>
+                <option value="adolescente">Adolescente</option>
+                <option value="adulto">Adulto</option>
+            </select>
+        </div>
+
+        <div class="book-grid" id="catalogo-grid">
+                <!-- ESQUELETO_LISTA -->
+                <div class="card-livro esqueleto-card"><div class="esqueleto esqueleto-capa"></div><div class="esqueleto esqueleto-linha caixa"></div><div class="esqueleto esqueleto-linha"></div></div>
+                <div class="card-livro esqueleto-card"><div class="esqueleto esqueleto-capa"></div><div class="esqueleto esqueleto-linha caixa"></div><div class="esqueleto esqueleto-linha"></div></div>
+                <div class="card-livro esqueleto-card"><div class="esqueleto esqueleto-capa"></div><div class="esqueleto esqueleto-linha caixa"></div><div class="esqueleto esqueleto-linha"></div></div>
+                <div class="card-livro esqueleto-card"><div class="esqueleto esqueleto-capa"></div><div class="esqueleto esqueleto-linha caixa"></div><div class="esqueleto esqueleto-linha"></div></div>
+                <div class="card-livro esqueleto-card"><div class="esqueleto esqueleto-capa"></div><div class="esqueleto esqueleto-linha caixa"></div><div class="esqueleto esqueleto-linha"></div></div>
+                <div class="card-livro esqueleto-card"><div class="esqueleto esqueleto-capa"></div><div class="esqueleto esqueleto-linha caixa"></div><div class="esqueleto esqueleto-linha"></div></div></div>
+    </main>
+
+    <script>
+(async function () {
+    const API = window.LDA.API;
+    const UI = window.LDA.UI;
+    const hidratarIcones = window.LDA.hidratarIcones;
+
+        
+        
+        
+
+        hidratarIcones();
+        window.__LDA_USER__ = API.getCurrentUser();
+        UI.aplicarEstadoHeader();
+        await API.init();
+
+        const possuidos = new Set(await API.getLibrary());
+        const modoTeste = API.modoTesteAtivo();
+        if (modoTeste) {
+            const chip = document.createElement('div');
+            chip.className = 'chip-teste';
+            chip.innerHTML = '<i data-icone="varinha"></i> Acesso Liberado — testes';
+            document.body.appendChild(chip);
+            hidratarIcones();
+        }
+
+        async function render() {
+            const search = document.getElementById('search-input').value;
+            const age = document.getElementById('age-filter').value;
+            const books = await API.listBooks({ search, age });
+
+            const grid = document.getElementById('catalogo-grid');
+            grid.innerHTML = books.map(book => `
+                <a href="livro.html?id=${encodeURIComponent(book.id)}" class="card-livro">
+                    ${UI.imgTag(book.cover || '', 'Capa do livro ' + book.title, 'cover')}
+                    <div class="info">
+                        <span class="selo-faixa ${UI.faixas[book.age] ? UI.faixas[book.age].classe : ''}">${UI.faixas[book.age] ? UI.faixas[book.age].nome : book.age}</span>
+                        <h3 class="title">${UI.esc(book.title)}</h3>
+                        ${possuidos.has(String(book.id))
+                            ? '<p style="font-family:var(--fonte-titulo); font-weight:700; color:var(--sucesso); display:flex; align-items:center; gap:6px;"><i data-icone="escudo-check"></i> Na sua biblioteca</p>'
+                            : `<p class="price">${UI.formatarPreco(book.price)}</p>`}
+                    </div>
+                </a>
+            `).join('');
+            hidratarIcones();
+        }
+
+        document.getElementById('search-input').addEventListener('input', render);
+        document.getElementById('age-filter').addEventListener('change', render);
+        render();
+    
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# ------------------------------------------------------------------
+# O site usa paginas de verdade (.html), entao nao precisa de regra de
+# "SPA". Estas regras sao so atalhos uteis.
+# ------------------------------------------------------------------
+
+/painel        /pages/painel-professora.html   301
+/biblioteca    /pages/biblioteca.html          301
+/catalogo      /pages/catalogo.html            301

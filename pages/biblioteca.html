@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Biblioteca — Livrinhos da Andréa</title>
+    <!-- ===== SEO ===== -->
+    <meta name="description" content="Sua biblioteca na Vila dos Sentimentos: os livros que você já tem, sempre à mão para ler de novo.">
+    <link rel="canonical" href="https://viladossentimentos.netlify.app/pages/biblioteca.html">
+    <meta name="robots" content="index, follow">
+    <meta property="og:site_name" content="Livrinhos da Andréa">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Sua biblioteca na Vila dos Sentimentos">
+    <meta property="og:description" content="Sua biblioteca na Vila dos Sentimentos: os livros que você já tem, sempre à mão para ler de novo.">
+    <meta property="og:url" content="https://viladossentimentos.netlify.app/pages/biblioteca.html">
+    <meta property="og:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <meta property="og:locale" content="pt_BR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Livrinhos da Andréa">
+    <meta name="twitter:description" content="Sua biblioteca na Vila dos Sentimentos: os livros que você já tem, sempre à mão para ler de novo.">
+    <meta name="twitter:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <link rel="apple-touch-icon" href="/assets/img/favicon.png">
+    <!-- ===== /SEO ===== -->
+    <script src="../js/protecao.js" defer></script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+    <script src="../js/config.js"></script>
+    <script src="../js/cripto.js"></script>
+    <script src="../js/db.js"></script>
+    <script src="../js/formatador.js"></script>
+    <script src="../js/icones.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/catalogo-dados.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/stripe-mock.js"></script>
+</head>
+<body>
+    <header>
+        <div class="container nav-wrapper">
+            <a href="../index.html" class="logo">
+                <img decoding="async" loading="lazy" src="../assets/img/esquilo.webp" width="40" height="40" alt="Mascote Tico" onerror="this.src='../assets/svg/mascote.svg'">
+                <span class="livrinhos">Livrinhos</span> <span class="da-andrea">da Andrea</span>
+            </a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="catalogo.html">Explorar</a></li>
+                    <li><a href="biblioteca.html" class="active">Minha Biblioteca</a></li>
+                    <li><a href="login.html" id="login-link">Entrar</a></li>
+                    <li><a href="perfil.html" id="user-link" style="display:none">Meu Perfil</a></li>
+                    <li><button id="logout-btn" style="display:none" class="btn btn-contorno">Sair</button></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <a class="pular-para-conteudo" href="#conteudo">Pular para o conteúdo</a>
+    <main id="conteudo" class="container" style="padding: 40px 0;">
+        <h1 class="shelf-title"><span class="wood-plaque">Minha Biblioteca</span> Mágica</h1>
+        <div class="book-grid" id="library-grid">
+                <!-- ESQUELETO_LISTA -->
+                <div class="card-livro esqueleto-card"><div class="esqueleto esqueleto-capa"></div><div class="esqueleto esqueleto-linha caixa"></div><div class="esqueleto esqueleto-linha"></div></div>
+                <div class="card-livro esqueleto-card"><div class="esqueleto esqueleto-capa"></div><div class="esqueleto esqueleto-linha caixa"></div><div class="esqueleto esqueleto-linha"></div></div>
+                <div class="card-livro esqueleto-card"><div class="esqueleto esqueleto-capa"></div><div class="esqueleto esqueleto-linha caixa"></div><div class="esqueleto esqueleto-linha"></div></div>
+                <div class="card-livro esqueleto-card"><div class="esqueleto esqueleto-capa"></div><div class="esqueleto esqueleto-linha caixa"></div><div class="esqueleto esqueleto-linha"></div></div>
+                <div class="card-livro esqueleto-card"><div class="esqueleto esqueleto-capa"></div><div class="esqueleto esqueleto-linha caixa"></div><div class="esqueleto esqueleto-linha"></div></div>
+                <div class="card-livro esqueleto-card"><div class="esqueleto esqueleto-capa"></div><div class="esqueleto esqueleto-linha caixa"></div><div class="esqueleto esqueleto-linha"></div></div></div>
+    </main>
+
+    <script>
+(async function () {
+    const API = window.LDA.API;
+    const UI = window.LDA.UI;
+    const hidratarIcones = window.LDA.hidratarIcones;
+
+        
+        
+        
+
+        hidratarIcones();
+        window.__LDA_USER__ = API.getCurrentUser();
+        UI.aplicarEstadoHeader();
+        await API.init();
+
+        const user = API.getCurrentUser();
+        const modoTeste = API.modoTesteAtivo();
+
+        // aviso vindo do leitor (ex.: tentativa de abrir livro sem posse)
+        const aviso = sessionStorage.getItem('lda_aviso');
+        if (aviso) { sessionStorage.removeItem('lda_aviso'); UI.showToast(aviso, 'aviso'); }
+
+        if (!user && !modoTeste) {
+            sessionStorage.setItem('lda_aviso', 'Entre na sua conta para ver sua biblioteca.');
+            location.replace('login.html');
+        } else if (modoTeste && !user) {
+            const chip = document.createElement('div');
+            chip.className = 'chip-teste';
+            chip.innerHTML = '<i data-icone="varinha"></i> Acesso Liberado — testes';
+            document.body.appendChild(chip);
+            hidratarIcones();
+        }
+
+        const bookIds = await API.getLibrary();
+        const grid = document.getElementById('library-grid');
+
+        if (bookIds.length === 0) {
+            grid.innerHTML = `
+                <div style="grid-column: 1/-1; text-align:center; padding: 50px;">
+                    <img decoding="async" loading="lazy" src="../assets/img/esquilo.webp" width="100" alt="Mascote Tico" draggable="false" style="margin:0 auto" onerror="this.src='../assets/svg/mascote.svg'">
+                    <p style="font-size:1.2rem; margin-top:16px;">Sua biblioteca ainda está vazia. Que tal explorar a Vila?</p>
+                    <a href="catalogo.html" class="btn btn-primario" style="display:inline-flex; margin-top:20px;">Explorar Livros</a>
+                </div>
+            `;
+        } else {
+            const books = (await Promise.all(bookIds.map(id => API.getBook(id)))).filter(Boolean);
+            /* descobre quais livros tem Bobbie Goods (livro de colorir) */
+            const comBobbie = {};
+            for (const b of books) {
+                const bo = await API.getBobbieDoLivro(b.id);
+                if (bo) comBobbie[b.id] = bo;
+            }
+            grid.innerHTML = books.map(book => `
+                <div class="card-livro" title="${UI.esc(book.title)}">
+                    <a href="ler.html?id=${encodeURIComponent(book.id)}" target="_blank" rel="noopener" class="card-livro-link">
+                        ${UI.imgTag(book.cover || '', 'Capa do livro ' + book.title, 'cover')}
+                        <div class="info">
+                            <span class="selo-faixa ${UI.faixas[book.age] ? UI.faixas[book.age].classe : ''}">${UI.faixas[book.age] ? UI.faixas[book.age].nome : ''}</span>
+                            <h3 class="title">${UI.esc(book.title)}</h3>
+                        </div>
+                    </a>
+                    <div class="card-acoes">
+                        <a href="ler.html?id=${encodeURIComponent(book.id)}" target="_blank" rel="noopener" class="btn-card btn-card-ler">
+                            <i data-icone="abrir-livro"></i> Ler Agora
+                        </a>
+                        ${comBobbie[book.id] ? `
+                        <a href="colorir.html?id=${encodeURIComponent(book.id)}" class="btn-card btn-card-colorir">
+                            <i data-icone="varinha"></i> Colorir
+                        </a>` : ''}
+                    </div>
+                </div>
+            `).join('');
+            hidratarIcones();
+        }
+    
+})();
+</script>
+</body>
+</html>

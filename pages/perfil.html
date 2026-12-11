@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Perfil — Livrinhos da Andréa</title>
+    <!-- ===== SEO ===== -->
+    <meta name="description" content="Seu perfil na Vila dos Sentimentos: dados, biblioteca e código de recuperação.">
+    <link rel="canonical" href="https://viladossentimentos.netlify.app/pages/perfil.html">
+    <meta name="robots" content="index, follow">
+    <meta property="og:site_name" content="Livrinhos da Andréa">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Seu perfil na Vila dos Sentimentos">
+    <meta property="og:description" content="Seu perfil na Vila dos Sentimentos: dados, biblioteca e código de recuperação.">
+    <meta property="og:url" content="https://viladossentimentos.netlify.app/pages/perfil.html">
+    <meta property="og:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <meta property="og:locale" content="pt_BR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Livrinhos da Andréa">
+    <meta name="twitter:description" content="Seu perfil na Vila dos Sentimentos: dados, biblioteca e código de recuperação.">
+    <meta name="twitter:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <link rel="apple-touch-icon" href="/assets/img/favicon.png">
+    <!-- ===== /SEO ===== -->
+    <script src="../js/protecao.js" defer></script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+    <script src="../js/config.js"></script>
+    <script src="../js/cripto.js"></script>
+    <script src="../js/db.js"></script>
+    <script src="../js/formatador.js"></script>
+    <script src="../js/icones.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/catalogo-dados.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/stripe-mock.js"></script>
+</head>
+<body>
+    <header>
+        <div class="container nav-wrapper">
+            <a href="../index.html" class="logo">
+                <img decoding="async" loading="lazy" src="../assets/img/esquilo.webp" width="40" height="40" alt="Mascote Tico" onerror="this.src='../assets/svg/mascote.svg'">
+                <span class="livrinhos">Livrinhos</span> <span class="da-andrea">da Andrea</span>
+            </a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="catalogo.html">Explorar</a></li>
+                    <li><a href="biblioteca.html">Minha Biblioteca</a></li>
+                    <li><a href="login.html" id="login-link" style="display:none">Entrar</a></li>
+                    <li><a href="perfil.html" id="user-link" class="active">Meu Perfil</a></li>
+                    <li><button id="logout-btn" class="btn btn-contorno">Sair</button></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <a class="pular-para-conteudo" href="#conteudo">Pular para o conteúdo</a>
+    <main id="conteudo" class="container" style="padding: 40px 0;">
+        <h1 class="shelf-title"><span class="wood-plaque">Meu Perfil</span> na Vila</h1>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:var(--e6); align-items:start;">
+
+            <!-- dados da conta -->
+            <div class="form-container" style="margin:0;">
+                <h2 style="font-size:var(--fs-lg);">Dados da conta</h2>
+                <p style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--linha);">
+                    <span class="text-suave">Nome</span><strong id="perfil-nome"></strong>
+                </p>
+                <p style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--linha);">
+                    <span class="text-suave">E-mail</span><strong id="perfil-email" style="word-break:break-all"></strong>
+                </p>
+                <p style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--linha);">
+                    <span class="text-suave">Livros na biblioteca</span><strong id="perfil-livros"></strong>
+                </p>
+                <p style="display:flex; justify-content:space-between; padding:10px 0;">
+                    <span class="text-suave">Membro desde</span><strong id="perfil-desde"></strong>
+                </p>
+                <button id="perfil-sair" class="btn btn-contorno" style="width:100%; margin-top:14px;">
+                    <i data-icone="sair"></i> Sair da conta
+                </button>
+            </div>
+
+            <!-- código de recuperação -->
+            <div class="form-container" style="margin:0;">
+                <h2 style="font-size:var(--fs-lg);">Código de recuperação</h2>
+                <p class="text-suave" style="font-size:var(--fs-sm); margin-bottom:14px;">
+                    Guarde este código: se o site mudar de endereço (domínio) ou se você usar outro navegador,
+                    ele restaura todos os livros que você comprou.
+                </p>
+                <div class="form-group">
+                    <label>Seu código</label>
+                    <textarea id="codigo-recuperacao" rows="5" readonly
+                        style="font-family:monospace; font-size:var(--fs-xs); word-break:break-all;"></textarea>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button id="copiar-codigo" class="btn btn-secundario" style="flex:1;">
+                        <i data-icone="download"></i> Copiar código
+                    </button>
+                </div>
+
+                <h2 style="font-size:var(--fs-lg); margin-top:26px;">Restaurar livros</h2>
+                <p class="text-suave" style="font-size:var(--fs-sm); margin-bottom:14px;">
+                    Já tem um código de outro domínio? Entre com esta mesma conta e cole-o abaixo.
+                </p>
+                <div class="form-group">
+                    <label>Cole o código aqui</label>
+                    <textarea id="codigo-entrar" rows="4" placeholder="LDA1-xxxxxxxx-xxxxxxxx-..."
+                        style="font-family:monospace; font-size:var(--fs-xs;"></textarea>
+                </div>
+                <button id="restaurar-codigo" class="btn btn-primario" style="width:100%;">
+                    <i data-icone="escudo-check"></i> Restaurar meus livros
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+(async function () {
+    const API = window.LDA.API;
+    const UI = window.LDA.UI;
+    const hidratarIcones = window.LDA.hidratarIcones;
+
+        
+        
+        
+
+        hidratarIcones();
+        window.__LDA_USER__ = API.getCurrentUser();
+        UI.aplicarEstadoHeader();
+        await API.init();
+
+        const user = API.getCurrentUser();
+        if (!user) { location.replace('login.html'); return; }
+
+        const biblioteca = await API.getLibrary();
+        document.getElementById('perfil-nome').textContent = user.name || '—';
+        document.getElementById('perfil-email').textContent = user.email;
+        document.getElementById('perfil-livros').textContent = biblioteca.length;
+        document.getElementById('perfil-desde').textContent = user.criadoEm
+            ? new Date(user.criadoEm).toLocaleDateString('pt-BR') : '—';
+
+        // gera o código de recuperação da conta
+        try {
+            const codigo = await API.gerarCodigoRecuperacao();
+            document.getElementById('codigo-recuperacao').value = codigo;
+        } catch (e) {
+            document.getElementById('codigo-recuperacao').value = 'Entre novamente para gerar o código.';
+        }
+
+        document.getElementById('copiar-codigo').addEventListener('click', async () => {
+            const area = document.getElementById('codigo-recuperacao');
+            try {
+                await navigator.clipboard.writeText(area.value);
+                UI.showToast('Código copiado! Guarde-o em um lugar seguro.', 'sucesso');
+            } catch (e) {
+                area.select();
+                document.execCommand('copy');
+                UI.showToast('Código copiado!', 'sucesso');
+            }
+        });
+
+        document.getElementById('restaurar-codigo').addEventListener('click', async () => {
+            const codigo = document.getElementById('codigo-entrar').value.trim();
+            if (!codigo) { UI.showToast('Cole o código de recuperação primeiro.', 'aviso'); return; }
+            try {
+                const { restaurados } = await API.restaurarCodigoRecuperacao(codigo);
+                UI.showToast(restaurados > 0
+                    ? restaurados + ' livro(s) restaurado(s) para a sua biblioteca!'
+                    : 'Tudo certo — sua biblioteca já está em dia.', 'sucesso');
+                setTimeout(() => location.reload(), 1200);
+            } catch (e) {
+                UI.showToast(e.message, 'erro');
+            }
+        });
+
+        document.getElementById('perfil-sair').addEventListener('click', () => {
+            API.logout();
+            location.href = '../index.html';
+        });
+    
+})();
+</script>
+</body>
+</html>

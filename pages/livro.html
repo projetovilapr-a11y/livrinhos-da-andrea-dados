@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Livrinhos da Andréa</title>
+    <!-- ===== SEO ===== -->
+    <meta name="description" content="Conheça este livro da Vila dos Sentimentos: sinopse, número de páginas, preço e acesso à leitura.">
+    <link rel="canonical" href="https://viladossentimentos.netlify.app/pages/livro.html">
+    <meta name="robots" content="index, follow">
+    <meta property="og:site_name" content="Livrinhos da Andréa">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Conheça este livro da Vila dos Sentimentos">
+    <meta property="og:description" content="Conheça este livro da Vila dos Sentimentos: sinopse, número de páginas, preço e acesso à leitura.">
+    <meta property="og:url" content="https://viladossentimentos.netlify.app/pages/livro.html">
+    <meta property="og:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <meta property="og:locale" content="pt_BR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Livrinhos da Andréa">
+    <meta name="twitter:description" content="Conheça este livro da Vila dos Sentimentos: sinopse, número de páginas, preço e acesso à leitura.">
+    <meta name="twitter:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <link rel="apple-touch-icon" href="/assets/img/favicon.png">
+    <!-- ===== /SEO ===== -->
+    <script src="../js/protecao.js" defer></script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+    <script src="../js/config.js"></script>
+    <script src="../js/cripto.js"></script>
+    <script src="../js/db.js"></script>
+    <script src="../js/formatador.js"></script>
+    <script src="../js/icones.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/catalogo-dados.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/stripe-mock.js"></script>
+</head>
+<body>
+    <header>
+        <div class="container nav-wrapper">
+            <a href="../index.html" class="logo">
+                <img decoding="async" loading="lazy" src="../assets/img/esquilo.webp" width="40" height="40" alt="Mascote Tico" onerror="this.src='../assets/svg/mascote.svg'">
+                <span class="livrinhos">Livrinhos</span> <span class="da-andrea">da Andrea</span>
+            </a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="catalogo.html">Explorar</a></li>
+                    <li><a href="biblioteca.html">Minha Biblioteca</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <a class="pular-para-conteudo" href="#conteudo">Pular para o conteúdo</a>
+    <main id="conteudo" class="container" style="padding: 40px 0;">
+        <div id="book-detail" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:40px; align-items: center;">
+            <!-- Content injected by JS -->
+        </div>
+    </main>
+
+    <!-- Modal de confirmação de compra -->
+    <div id="checkout-modal" class="modal-overlay" style="display:none">
+        <div class="modal-box" style="max-width:430px; text-align:center;">
+            <h2>Confirmar aquisição</h2>
+            <p class="text-suave" id="checkout-titulo" style="font-size:1.1rem; margin-bottom:8px;"></p>
+            <p id="checkout-preco" style="font-family:var(--fonte-titulo); font-size:1.8rem; color:var(--rosa-600); font-weight:700; margin-bottom:4px;"></p>
+            <p id="checkout-aviso" class="small-note" style="margin-bottom:20px;">Pagamento seguro • Acesso imediato na sua biblioteca</p>
+            <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+                <button id="checkout-cancelar" class="btn btn-contorno">Cancelar</button>
+                <button id="checkout-confirmar" class="btn btn-primario">Confirmar compra</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+(async function () {
+    const API = window.LDA.API;
+    const UI = window.LDA.UI;
+    const StripeMock = window.LDA.StripeMock;
+
+        
+        
+        
+
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('id');
+        const modoTeste = API.modoTesteAtivo();
+
+        await API.init();
+        const book = await API.getBook(id);
+
+        if (!book) {
+            document.getElementById('book-detail').innerHTML =
+                '<div style="text-align:center; grid-column:1/-1; padding:60px 20px;">' +
+                '<h1>Livro não encontrado!</h1>' +
+                '<p class="text-suave" style="margin:16px 0 24px;">Talvez ele tenha saído do catálogo da Vila.</p>' +
+                '<a href="catalogo.html" class="btn btn-primario">Ver o catálogo</a></div>';
+        } else {
+            const jaPossui = await API.possuiLivro(book.id);
+            const numPaginas = book.paginas || (book.pages ? book.pages.length : null);
+            const detail = document.getElementById('book-detail');
+
+            detail.innerHTML = `
+                <div style="text-align:center">
+                    <div style="width:100%; max-width:350px; margin:0 auto; border:10px solid white; border-radius:20px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); overflow:hidden;">
+                        <img decoding="async" loading="lazy" src="${book.cover || ''}" style="width:100%; display:block" alt="Capa do livro ${UI.esc(book.title)}" onerror="this.onerror=null;this.src='${UI.capaFallback(book.title)}'">
+                    </div>
+                </div>
+                <div>
+                    <span class="badge badge-${book.age}">${UI.faixas[book.age] ? UI.faixas[book.age].nome.toUpperCase() : book.age.toUpperCase()}</span>
+                    <h1 style="font-size:2.2rem; margin: 12px 0;">${UI.esc(book.title)}</h1>
+                    <p style="font-size:1.15rem; margin-bottom:20px;" class="text-suave">${UI.esc(book.synopsis || '')}</p>
+                    <div style="margin-bottom:26px; font-weight:600; display:flex; gap:22px; flex-wrap:wrap;">
+                        ${numPaginas ? `<p>Páginas: ${numPaginas}</p>` : ''}
+                        <p>Preço: <span style="color:var(--rosa-600)">${UI.formatarPreco(book.price)}</span></p>
+                    </div>
+                    <div id="acao-area"></div>
+                </div>
+            `;
+
+            const acao = document.getElementById('acao-area');
+            if (jaPossui) {
+                acao.innerHTML = `
+                    <a href="ler.html?id=${encodeURIComponent(book.id)}" target="_blank" rel="noopener" class="btn btn-destaque" style="display:inline-flex; text-align:center; font-size:1.4rem;">
+                        <i data-icone="abrir-livro"></i> Ler Agora
+                    </a>
+                    <p class="small-note">O livro abre em uma nova aba, do jeitinho da Vila.</p>
+                `;
+            } else if (modoTeste) {
+                acao.innerHTML = `
+                    <button id="buy-btn" class="btn btn-primario" style="width:100%; font-size:1.4rem;">
+                        Comprar (Acesso Liberado)
+                    </button>
+                    <p class="small-note">Modo de testes ativo: a compra é instantânea e não cobra nada.</p>
+                `;
+            } else {
+                acao.innerHTML = `
+                    <button id="buy-btn" class="btn btn-primario" style="width:100%; font-size:1.5rem;">Comprar Livro</button>
+                `;
+            }
+
+            const buyBtn = document.getElementById('buy-btn');
+            if (buyBtn) buyBtn.addEventListener('click', async () => {
+                const user = API.getCurrentUser();
+                if (!user && !modoTeste) {
+                    sessionStorage.setItem('lda_redirect', 'livro.html?id=' + encodeURIComponent(book.id));
+                    location.href = 'login.html';
+                    return;
+                }
+                // modal de confirmação
+                document.getElementById('checkout-titulo').textContent = book.title;
+                document.getElementById('checkout-preco').textContent = modoTeste ? 'Grátis (modo de testes)' : UI.formatarPreco(book.price);
+                document.getElementById('checkout-aviso').textContent = modoTeste
+                    ? 'Modo de testes ativo — a aquisição é instantânea e não cobra nada.'
+                    : 'Pagamento seguro • Acesso imediato na sua biblioteca';
+                document.getElementById('checkout-modal').style.display = 'flex';
+            });
+
+            document.getElementById('checkout-cancelar').addEventListener('click', () => {
+                document.getElementById('checkout-modal').style.display = 'none';
+            });
+
+            document.getElementById('checkout-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'checkout-modal') e.currentTarget.style.display = 'none';
+            });
+
+            document.getElementById('checkout-confirmar').addEventListener('click', async () => {
+                const btn = document.getElementById('checkout-confirmar');
+                try {
+                    btn.disabled = true;
+                    btn.innerText = 'Processando...';
+                    if (!modoTeste) {
+                        await StripeMock.createCheckoutSession(book);
+                        await StripeMock.confirmPayment({});
+                    }
+                    const res = await API.purchaseBook(book.id);
+                    UI.showToast(res.jaPossuia ? 'Você já tinha este livro na sua biblioteca!' : 'Compra realizada! O livro já está na sua biblioteca.', 'sucesso');
+                    setTimeout(() => location.reload(), 900);
+                } catch (e) {
+                    UI.showToast(e.message, 'erro');
+                    btn.disabled = false;
+                    btn.innerText = 'Confirmar compra';
+                }
+            });
+        }
+
+        if (modoTeste) {
+            const chip = document.createElement('div');
+            chip.className = 'chip-teste';
+            chip.innerHTML = '<i data-icone="varinha"></i> Acesso Liberado — testes';
+            document.body.appendChild(chip);
+        }
+        // hidratar ícones usados no botão Ler Agora
+        const { hidratarIcones } = window.LDA;
+        hidratarIcones();
+    
+})();
+</script>
+</body>
+</html>

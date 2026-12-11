@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área Restrita — Livrinhos da Andréa</title>
+    <!-- ===== SEO ===== -->
+    <meta name="description" content="Livrinhos da Andréa — a Vila dos Sentimentos, onde todo sentimento tem um lugar.">
+    <link rel="canonical" href="https://viladossentimentos.netlify.app/pages/painel-professora.html">
+    <meta name="robots" content="index, follow">
+    <meta property="og:site_name" content="Livrinhos da Andréa">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Livrinhos da Andréa — a Vila dos Sentimentos, onde todo sentimento tem um lugar.">
+    <meta property="og:description" content="Livrinhos da Andréa — a Vila dos Sentimentos, onde todo sentimento tem um lugar.">
+    <meta property="og:url" content="https://viladossentimentos.netlify.app/pages/painel-professora.html">
+    <meta property="og:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <meta property="og:locale" content="pt_BR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Livrinhos da Andréa">
+    <meta name="twitter:description" content="Livrinhos da Andréa — a Vila dos Sentimentos, onde todo sentimento tem um lugar.">
+    <meta name="twitter:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <link rel="apple-touch-icon" href="/assets/img/favicon.png">
+    <!-- ===== /SEO ===== -->
+    <script src="../js/protecao.js" defer></script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+    <style>
+        .admin-container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+        .admin-sidebar {
+            background: var(--marrom-900);
+            color: white;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+        .admin-main { padding: 40px; }
+        .admin-card {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            border: 4px solid var(--creme-300);
+            margin-bottom: 20px;
+        }
+        .pass-input {
+            width: 100px;
+            text-align: center;
+            font-size: 1.2rem;
+            padding: 10px;
+            margin: 0 5px;
+            border: 2px solid var(--linha);
+            border-radius: 12px;
+        }
+        .admin-nav-item {
+            display: flex; align-items: center; gap: 10px;
+            color: var(--creme-300) !important; cursor: pointer;
+            padding: 10px 12px; border-radius: 12px; font-weight: 600;
+            text-decoration: none; border: none; background: none; width: 100%;
+            font-family: var(--fonte-texto); font-size: 1rem; text-align: left;
+            transition: background .15s, color .15s;
+        }
+        .admin-nav-item:hover { background: rgba(255,248,234,.08); color: white !important; }
+        .admin-nav-item.ativo { background: rgba(255,248,234,.14); color: white !important; border-left: 4px solid var(--amarelo-500); }
+        .admin-nav-item.liberado {
+            background: var(--amarelo-500); color: var(--marrom-900) !important;
+            box-shadow: 0 3px 0 var(--amarelo-700); font-weight: 700;
+        }
+        .admin-nav-item.liberado:hover { background: #ffe97a; }
+        .admin-nav-item.liberado-ativo {
+            background: var(--erro); color: white !important; box-shadow: 0 3px 0 #7E2620;
+        }
+        .mini-capa { width: 44px; height: 62px; object-fit: cover; border-radius: 6px; box-shadow: var(--sombra-sm); }
+        .tabela-livros { width: 100%; border-collapse: collapse; font-family: var(--fonte-texto); }
+
+        /* ---------- RESPONSIVO (celular/tablet) ---------- */
+        @media (max-width: 900px) {
+            .admin-container { grid-template-columns: 1fr; }
+            .admin-sidebar {
+                padding: 16px;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+            .admin-sidebar h3 { grid-column: 1 / -1; margin: 0 0 4px; }
+            .admin-nav-item { justify-content: center; text-align: center; font-size: .92rem; padding: 10px 8px; }
+            .admin-main { padding: 20px 14px 40px; }
+            .admin-card { overflow-x: auto; }
+            .admin-card .form-grid,
+            .admin-main div[style*="grid-template-columns:1fr 1fr"] { grid-template-columns: 1fr !important; }
+        }
+        .tabela-livros th { background: var(--creme-300); text-align: left; padding: 12px; font-family: var(--fonte-titulo); position: sticky; top: 0; z-index: 1; }
+        .tabela-livros th.ordenavel { cursor: pointer; user-select: none; }
+        .tabela-livros th.ordenavel:hover { background: var(--creme-200); }
+        .tabela-livros tbody tr:hover { background: var(--creme-100); }
+        .kpi-grade { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin-bottom:20px; }
+        .kpi { background:var(--branco); border:3px solid var(--creme-300); border-radius:var(--raio-md); padding:14px 16px; }
+        .kpi b { display:block; font-family:var(--fonte-titulo); font-size:1.9rem; color:var(--marrom-700); line-height:1.1; }
+        .kpi span { font-size:var(--fs-sm); color:var(--texto-suave); }
+        .kpi.alerta { border-color:var(--rosa-200); }
+        .kpi.alerta b { color:var(--rosa-600); }
+        .barra-ferramentas { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px; }
+        .barra-ferramentas .form-group { margin:0; flex:1 1 220px; }
+        .barra-ferramentas input, .barra-ferramentas select { height:44px; }
+        .vazio-tabela { text-align:center; padding:40px 16px; color:var(--texto-suave); }
+        .ordenar-seta { font-size:.8em; margin-left:4px; opacity:.9; }
+        .tabela-livros td { padding: 10px 12px; border-bottom: 1px solid var(--linha); vertical-align: middle; }
+        .btn-tabela { padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: .85rem; cursor: pointer; border: none; }
+        .btn-editar { background: var(--azul-100); color: var(--azul-600); }
+        .btn-remover { background: var(--erro-fundo); color: var(--erro); }
+        .lib-card { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+        .passo-num {
+            display:inline-flex; align-items:center; justify-content:center;
+            width:34px; height:34px; border-radius:50%;
+            background: var(--rosa-100); color: var(--rosa-600); font-family: var(--fonte-titulo); font-weight:700; margin-right:10px;
+        }
+    </style>
+    <script src="../js/config.js"></script>
+    <script src="../js/cripto.js"></script>
+    <script src="../js/db.js"></script>
+    <script src="../js/formatador.js"></script>
+    <script src="../js/icones.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/verificacao.js"></script>
+    <script src="../js/nuvem-manifest.js"></script>
+    <script src="../js/nuvem-github.js"></script>
+    <script src="../js/catalogo-dados.js"></script>
+    <script src="../js/zip.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/stripe-mock.js"></script>
+</head>
+<body>
+    <!-- ================= AUTENTICAÇÃO ================= -->
+    <div id="auth-screen" style="display:flex; justify-content:center; align-items:center; min-height:100vh; background:var(--creme-200); padding:20px;">
+        <div class="form-container" style="text-align:center; max-width:430px;">
+            <h2>🔐 Área Restrita</h2>
+            <p class="text-suave">Digite a senha do painel para entrar</p>
+            <form id="admin-form" style="margin: 20px 0;">
+                <div style="margin: 16px 0; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+                    <div style="position:relative">
+                        <input type="password" id="p1" class="pass-input" placeholder="Senha" autocomplete="current-password" style="width:190px;">
+                        <button type="button" class="toggle-pass" data-target="p1" aria-label="Mostrar senha" style="position:absolute; right:5px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer">👁️</button>
+                    </div>
+                </div>
+                <details style="margin: 0 0 14px;">
+                    <summary class="small-note" style="cursor:pointer;">Entrar com outra senha (opcional)</summary>
+                    <div style="margin: 12px 0 0; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+                        <div style="position:relative">
+                            <input type="password" id="p2" class="pass-input" placeholder="2ª senha" autocomplete="off">
+                            <button type="button" class="toggle-pass" data-target="p2" aria-label="Mostrar senha" style="position:absolute; right:5px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer">👁️</button>
+                        </div>
+                        <div style="position:relative">
+                            <input type="password" id="p3" class="pass-input" placeholder="3ª senha" autocomplete="off">
+                            <button type="button" class="toggle-pass" data-target="p3" aria-label="Mostrar senha" style="position:absolute; right:5px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer">👁️</button>
+                        </div>
+                    </div>
+                </details>
+                <button id="admin-login-btn" class="btn btn-primario" style="width:100%">Desbloquear Painel</button>
+            </form>
+
+            <!-- ============ VERIFICAÇÃO POR E-MAIL ============ -->
+            <div id="verificacao-tela" style="display:none; margin: 20px 0; text-align:left;">
+                <div class="admin-card" style="margin-bottom:14px;">
+                    <h3 style="margin-bottom:8px;">📧 Confirmação por e-mail</h3>
+                    <p class="text-suave" style="font-size:var(--fs-sm); margin-bottom:12px;">
+                        Enviamos um código de 6 dígitos para <strong id="verif-email">—</strong>.
+                        Abra o e-mail (confira também o spam) e digite o código abaixo.
+                    </p>
+                    <div class="form-group">
+                        <label>Código de 6 dígitos do e-mail</label>
+                        <input type="text" id="verif-codigo" inputmode="numeric" maxlength="6" placeholder="000000"
+                               style="width:100%; text-align:center; font-size:1.5rem; letter-spacing:.3em; font-family:var(--fonte-titulo)">
+                    </div>
+                    <div id="verif-status" class="small-note" style="margin-bottom:12px;"></div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button id="verif-confirmar" class="btn btn-primario" style="flex:1; min-width:150px;">Confirmar e entrar</button>
+                        <button id="verif-reenviar" class="btn btn-contorno">Reenviar e-mail</button>
+                    </div>
+                </div>
+                <details style="margin-bottom:12px;">
+                    <summary class="small-note" style="cursor:pointer">O e-mail não chega? (só quem tem a senha)</summary>
+                    <button id="verif-sem-verificacao" class="btn btn-contorno" style="width:100%; margin-top:10px">Entrar sem verificação (só neste navegador)</button>
+                    <p class="small-note" style="margin-top:8px">Emergência: a senha passa a valer sozinha neste navegador. Para ligar de novo: aba Senhas.</p>
+                </details>
+                <button id="verif-cancelar" class="btn btn-contorno" style="width:100%">Cancelar e voltar</button>
+            </div>
+            <p class="small-note" style="margin-top:14px;">Esqueceu a senha? Troque em <strong>js/config.js</strong> (hash SHA-256) ou use a aba <strong>Senhas</strong> depois de entrar.</p>
+            <a href="../index.html" class="small-note" style="text-align:center; display:block; margin-top:8px;">← Voltar para a loja</a>
+        </div>
+    </div>
+
+    <!-- ================= PAINEL ================= -->
+    <div id="admin-panel" class="admin-container" style="display:none">
+        <aside class="admin-sidebar">
+            <h3 style="color:white; font-size:var(--fs-lg);">Painel da Professora</h3>
+            <nav style="margin-top:24px; display:flex; flex-direction:column; gap:8px;">
+                <button class="admin-nav-item ativo" id="nav-livros">📚 Gerenciar Livros</button>
+                <button class="admin-nav-item" id="nav-vendas">💰 Vendas</button>
+                <button class="admin-nav-item" id="nav-senhas">🔑 Senhas</button>
+                <button class="admin-nav-item liberado" id="nav-liberar" style="margin-top:12px;">✨ Acesso Liberado</button>
+                <button class="admin-nav-item" id="nav-publicar" style="margin-top:12px;">📦 Publicar / Backup</button>
+<button class="admin-nav-item" id="nav-nuvem">☁️ Nuvem (GitHub)</button>
+                <button class="admin-nav-item" id="nav-trancar" style="margin-top:auto;">🔒 Trancar Painel</button>
+                <a href="../index.html" class="admin-nav-item" style="margin-top:8px;">🏠 Ir para a loja</a>
+            </nav>
+        </aside>
+        <a class="pular-para-conteudo" href="#conteudo">Pular para o conteúdo</a>
+    <main id="conteudo" class="admin-main">
+
+            <!-- ===== LIVROS ===== -->
+            <div id="view-livros">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
+                    <h1 style="color:var(--marrom-700)">Gerenciar Livros</h1>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button id="open-add-modal" class="btn btn-primario">+ Adicionar Livro</button>
+                        <button id="open-add-bobbie" class="btn btn-secundario">+ Bobbie Goods</button>
+                    </div>
+                </div>
+                
+                <p class="small-note">Situação: <strong>Publicado</strong> = já está nos arquivos do site • <strong>Local</strong> = adicionado/editado aqui, precisa publicar (aba Publicar).</p>
+
+                <div class="kpi-grade" id="kpis-livros"></div>
+                <div class="admin-card">
+                    <div class="barra-ferramentas">
+                        <div class="form-group">
+                            <label>Buscar livro</label>
+                            <input type="search" id="busca-livro" placeholder="Digite parte do título…" style="width:100%">
+                        </div>
+                        <div class="form-group" style="flex:0 1 190px">
+                            <label>Faixa</label>
+                            <select id="filtro-faixa" style="width:100%">
+                                <option value="">Todas</option>
+                                <option value="infantil">Infantil</option>
+                                <option value="pre">Pré-adolescente</option>
+                                <option value="adolescente">Adolescente</option>
+                                <option value="adulto">Adulto</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="flex:0 1 190px">
+                            <label>Situação</label>
+                            <select id="filtro-situacao" style="width:100%">
+                                <option value="">Todas</option>
+                                <option value="local">Local (não publicado)</option>
+                                <option value="oficial">Publicado</option>
+                            </select>
+                        </div>
+                        <button id="limpar-filtros" class="btn btn-contorno" style="height:44px">Limpar</button>
+                    </div>
+                    <div id="contagem-livros" class="small-note" style="margin-bottom:10px"></div>
+                    <div style="overflow:auto; max-height:65vh">
+                        <table class="tabela-livros">
+                            <thead>
+                                <tr>
+                                    <th class="ordenavel" data-ordenar="titulo">Livro <span class="ordenar-seta" data-seta="titulo"></span></th>
+                                    <th class="ordenavel" data-ordenar="faixa">Faixa <span class="ordenar-seta" data-seta="faixa"></span></th>
+                                    <th class="ordenavel" data-ordenar="preco">Preço <span class="ordenar-seta" data-seta="preco"></span></th>
+                                    <th class="ordenavel" data-ordenar="paginas">Páginas <span class="ordenar-seta" data-seta="paginas"></span></th>
+                                    <th class="ordenavel" data-ordenar="situacao">Situação <span class="ordenar-seta" data-seta="situacao"></span></th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="books-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="admin-card" style="margin-top:24px;">
+                    <h3 style="margin-bottom:6px;">Bobbie Goods (livros de colorir)</h3>
+                    <p class="text-suave" style="font-size:var(--fs-sm); margin-bottom:14px;">
+                        Cada Bobbie Goods é o livro de colorir de um livro da Vila. Aumente o arquivo do Bobbie Goods
+                        junto com o livro (botão <strong>Editar</strong> na tabela acima) ou use o botão
+                        <strong>+ Bobbie Goods</strong> para criar um novo e depois vinculá-lo ao livro que quiser.
+                    </p>
+                    <div id="bobbies-painel"></div>
+                </div>
+            </div>
+
+            <!-- ===== VENDAS ===== -->
+            <div id="view-vendas" style="display:none">
+                <h1 style="color:var(--marrom-700); margin-bottom:24px;">Vendas Realizadas</h1>
+                <div class="kpi-grade" id="sales-kpis"></div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+                    <button id="exportar-vendas" class="btn btn-secundario"><i data-icone="download"></i> Exportar vendas (CSV)</button>
+                    <span class="small-note" style="align-self:center">Abre no Excel/Planilhas — útil para a contabilidade.</span>
+                </div>
+                <div class="admin-card" id="sales-list"></div>
+            </div>
+
+            <!-- ===== ACESSO LIBERADO ===== -->
+            <div id="view-liberar" style="display:none">
+                <h1 style="color:var(--marrom-700); margin-bottom:24px;">Acesso Liberado (modo de testes)</h1>
+                <div class="admin-card" id="liberar-estado"></div>
+                <div class="admin-card lib-card">
+                    <div>
+                        <h3><span class="passo-num">1</span>Como funciona</h3>
+                        <p class="text-suave" style="font-size:var(--fs-sm);">Com o modo ativo, você volta ao início do site e pode adquirir <strong>qualquer livro instantaneamente</strong>, sem pagar nada — a compra acontece com um clique, como se fosse real. Perfeito para conferir se tudo funciona.</p>
+                    </div>
+                    <div>
+                        <h3><span class="passo-num">2</span>Compras de teste</h3>
+                        <p class="text-suave" style="font-size:var(--fs-sm);">As compras feitas no modo de teste ficam marcadas como <span class="estado-pill estado-teste">TESTE</span> nas vendas. Ao desativar o modo, elas são apagadas automaticamente das bibliotecas.</p>
+                    </div>
+                    <div>
+                        <h3><span class="passo-num">3</span>Só neste navegador</h3>
+                        <p class="text-suave" style="font-size:var(--fs-sm);">O modo vale apenas para este navegador. Nenhum visitante consegue ativá-lo sem a senha do painel.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== SENHAS ===== -->
+            <div id="view-senhas" style="display:none">
+                <h1 style="color:var(--marrom-700); margin-bottom:24px;">Senhas do Painel</h1>
+
+                <div class="admin-card">
+                    <h3 style="margin-bottom:8px;">Situação atual</h3>
+                    <div id="senhas-status" style="margin-bottom:16px;"></div>
+                    <p class="text-suave" style="font-size:var(--fs-sm);">
+                        Para entrar no painel basta <strong>uma</strong> das senhas cadastradas — a ordem não importa.
+                        Nada aqui fica gravado no site: a senha trocada vale só neste navegador.
+                        Para valer em todos os aparelhos, troque o hash em <code>js/config.js</code>.
+                    </p>
+                </div>
+
+                <div class="admin-card">
+                    <h3 style="margin-bottom:8px;">🔐 Verificação de entrada por e-mail</h3>
+                    <div id="verificacao-status" style="margin-bottom:14px;"></div>
+                    <p class="text-suave" style="font-size:var(--fs-sm); margin-bottom:14px;">
+                        Com a verificação ligada, depois da senha correta o site manda um e-mail para
+                        <strong id="verif-email-cfg">—</strong> com os botões <strong>AUTORIZAR</strong> e
+                        <strong>NÃO AUTORIZAR</strong> e os dados de onde veio o pedido (cidade, IP, navegador, hora).
+                        O painel só abre com o código de 6 dígitos que vai no e-mail.
+                    </p>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button id="alternar-verificacao" class="btn btn-primario">—</button>
+                    </div>
+                    <p class="small-note" style="margin-top:12px;">
+                        Desligar só vale <strong>neste navegador</strong> e é a saída de emergência caso o e-mail não chegue.
+                        O e-mail é enviado pelo FormSubmit: na primeira vez, confirme o endereço
+                        <span id="verif-email-cfg2">—</span> no e-mail de ativação que ele manda.
+                    </p>
+                </div>
+
+                <div class="admin-card">
+                    <h3 style="margin-bottom:8px;">Trocar a senha (neste navegador)</h3>
+                    <form id="senhas-form" style="max-width:420px;">
+                        <div class="form-group">
+                            <label>Nova senha</label>
+                            <input type="password" id="senha-nova" class="pass-input" placeholder="Nova senha" autocomplete="new-password" style="width:100%; text-align:left;" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Repetir a senha</label>
+                            <input type="password" id="senha-nova2" class="pass-input" placeholder="Repita a senha" autocomplete="new-password" style="width:100%; text-align:left;" required>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <button type="submit" id="salvar-senha-btn" class="btn btn-primario">Salvar nova senha</button>
+                            <button type="button" id="restaurar-senhas-btn" class="btn btn-contorno">Voltar às senhas do site</button>
+                        </div>
+                    </form>
+                    <p class="small-note" style="margin-top:12px;">Guarde a nova senha: sem ela (e sem as senhas do site) não dá para entrar.</p>
+                </div>
+            </div>
+
+            <!-- ===== PUBLICAÇÃO / BACKUP ===== -->
+            <div id="view-publicar" style="display:none">
+                <h1 style="color:var(--marrom-700); margin-bottom:24px;">Publicar no site & Backup</h1>
+
+                <div class="admin-card">
+                    <h3 style="margin-bottom:8px;">Publicar mudanças no código do site</h3>
+                    <p class="text-suave" style="font-size:var(--fs-sm); margin-bottom:14px;">
+                        Livros adicionados ou editados ficam salvos <strong>neste navegador</strong>. Para que todos os visitantes vejam (e para o catálogo sobreviver a trocas de domínio), baixe o <strong>pacote de publicação</strong> e envie os arquivos para a hospedagem do site:
+                    </p>
+                    <ul class="text-suave" style="font-size:var(--fs-sm); margin:0 0 16px 20px; line-height:1.9;">
+                        <li><strong>pacote-publicacao.zip</strong> → descompacte e copie o conteúdo <em>por cima</em> da pasta do site</li>
+                        <li>ele já vem no formato leve: <code>js/catalogo-dados.js</code> + <code>data/livros/</code> + <code>data/bobbies/</code></li>
+                    </ul>
+                    <div id="publicar-status" style="margin-bottom:16px;"></div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button id="baixar-pacote" class="btn btn-primario"><i data-icone="download"></i> Baixar pacote de publicação (.zip)</button>
+                        <button id="baixar-catalogo-js" class="btn btn-secundario"><i data-icone="download"></i> Baixar catalogo-dados.js</button>
+                        <button id="baixar-livros-js" class="btn btn-secundario"><i data-icone="download"></i> Baixar livros.js (antigo)</button>
+                        <button id="baixar-bobbies-js" class="btn btn-secundario"><i data-icone="download"></i> Baixar bobbies.js (antigo)</button>
+                        <button id="concluir-publicacao" class="btn btn-contorno"><i data-icone="check"></i> Concluir publicacao</button>
+                    </div>
+                    <p class="small-note" style="margin-top:12px">Descompacte o zip e copie os arquivos <strong>por cima</strong> da pasta do site (eles já vêm nas pastas certas). Depois disso, todos os visitantes veem os livros e os Bobbie Goods novos — inclusive abrindo o site com duplo clique.</p>
+                </div>
+
+                <div class="admin-card">
+                    <h3 style="margin-bottom:8px;">Backup completo (troca de domínio / computador)</h3>
+                    <p class="text-suave" style="font-size:var(--fs-sm); margin-bottom:14px;">
+                        Baixa TUDO: catálogo, contas, bibliotecas e vendas. Num novo domínio, use "Restaurar backup" e o site fica idêntico — clientes continuam vendo os livros que compraram.
+                    </p>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                        <button id="exportar-backup" class="btn btn-primario"><i data-icone="download"></i> Baixar backup</button>
+                        <label class="btn btn-contorno" style="cursor:pointer;">
+                            <i data-icone="upload"></i> Restaurar backup
+                            <input type="file" id="importar-backup" accept=".json,application/json" style="display:none">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+        <!-- ===== NUVEM (GITHUB) ===== -->
+            <div id="view-nuvem" style="display:none">
+                <h1 style="color:var(--marrom-700); margin-bottom:24px;">Nuvem — repositório privado no GitHub</h1>
+
+                <div class="admin-card">
+                    <h3 style="margin-bottom:8px;">O que é</h3>
+                    <p class="text-suave" style="font-size:var(--fs-sm); margin-bottom:14px;">
+                        Aqui ficam guardados fora do computador o catálogo e o conteúdo de todos os livros e Bobbie Goods.
+                        É o backup na nuvem: se o site for atualizado por código, mudar de pasta ou de computador,
+                        é só clicar em <strong>Baixar da nuvem</strong> que tudo volta.
+                    </p>
+                    <div id="nuvem-status" style="margin-bottom:16px;"></div>
+                </div>
+
+                <div class="admin-card">
+                    <h3 style="margin-bottom:8px;">Configuração</h3>
+                    <div id="nuvem-campos-fixos" class="small-note" style="margin-bottom:14px;">
+                        Repositório do backup: <strong>projetovilapr-a11y / livrinhos-da-andrea-dados</strong> (privado, sempre o mesmo).
+                    </div>
+                    <div class="form-group" style="max-width:640px;">
+                        <label>Token de acesso (fine-grained)</label>
+                        <input type="password" id="nuvem-token" placeholder="github_pat_..." autocomplete="off">
+                        <p class="small-note">O repositório já está definido. Só na primeira vez neste computador é preciso colar o token (a senha do repositório). Depois disso o site sozinho manda tudo pra lá.</p>
+                        <p class="small-note">Criado em github.com → Settings → Developer settings → Fine-grained tokens, com permissão <strong>Contents: Read and write</strong> só neste repositório. Fica salvo apenas neste navegador.</p>
+                    </div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button id="nuvem-testar" class="btn btn-contorno">Testar conexão</button>
+                        <button id="nuvem-enviar" class="btn btn-primario">Enviar para a nuvem (backup)</button>
+                        <button id="nuvem-baixar" class="btn btn-secundario">Baixar da nuvem (restaurar)</button>
+                        <button id="nuvem-backup-completo" class="btn btn-contorno">Enviar backup completo (com vendas)</button>
+                    </div>
+                    <p class="small-note" style="margin-top:12px">
+                        <strong>Backup completo</strong> leva tambem contas, bibliotecas e <strong>registro de vendas</strong> (vai na pasta <code>backups/</code> da nuvem). Para restaurar as vendas, baixe o arquivo dessa pasta e use <em>Restaurar backup</em> na aba Publicar / Backup.<br><br>Passo a passo completo em <strong>COMO-USAR-A-NUVEM-GITHUB.md</strong>.
+                        A nuvem usa a internet: no site hospedado ou num servidor local funciona; com duplo clique (file://) o navegador bloqueia.
+                    </p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ================= MODAL: ADICIONAR/EDITAR LIVRO ================= -->
+    <div id="add-modal" class="modal-overlay" style="display:none">
+        <div class="modal-box">
+            <h2 id="modal-titulo">Novo Livro Mágico</h2>
+            <form id="add-book-form">
+
+                <div class="form-group" id="grupo-arquivo">
+                    <label>Arquivo do livro (HTML pronto)</label>
+                    <div class="drop-arquivo" id="drop-arquivo">
+                        <i data-icone="upload" style="width:34px; height:34px; color:var(--marrom-300)"></i>
+                        <p style="margin:8px 0 0; font-weight:700; font-family:var(--fonte-titulo);">Clique para escolher ou arraste o arquivo aqui</p>
+                        <p class="small-note">O site lê o livro, extrai título, capa e páginas automaticamente</p>
+                    </div>
+                    <input type="file" id="book-file" accept=".html,.htm,text/html" style="display:none">
+                    <div id="arquivo-info" style="display:none; margin-top:12px;">
+                        <div style="display:flex; gap:14px; align-items:center; background:var(--sucesso-fundo); padding:12px; border-radius:12px;">
+                            <img decoding="async" loading="lazy" id="preview-capa" style="width:64px; height:92px; object-fit:cover; border-radius:8px; box-shadow:var(--sombra-sm)" alt="Capa extraída">
+                            <div>
+                                <strong id="arquivo-nome" style="display:block; word-break:break-all;"></strong>
+                                <span class="small-note" id="arquivo-detalhes"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" id="grupo-capa" style="border-top:2px dashed var(--linha); padding-top:16px; margin-top:6px;">
+                    <label>Capa do livro</label>
+                    <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
+                        <img decoding="async" loading="lazy" id="preview-capa-atual" alt="Capa do livro" style="width:64px; height:92px; object-fit:cover; border-radius:8px; box-shadow:var(--sombra-sm); background:var(--creme-200)">
+                        <label class="btn btn-contorno" style="cursor:pointer;">
+                            <i data-icone="upload"></i> Escolher imagem da capa
+                            <input type="file" id="capa-file" accept="image/png,image/jpeg,image/webp,image/jpg" style="display:none">
+                        </label>
+                        <button type="button" id="remover-capa-btn" class="btn btn-contorno" style="display:none">Desfazer escolha</button>
+                    </div>
+                    <p class="small-note">Sem escolher nada, o site continua tirando a capa da primeira página do livro. A imagem escolhida aparece na loja, no catálogo e na página do livro.</p>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                    <div class="form-group"><label>Título</label><input type="text" id="book-title" required maxlength="120"></div>
+                    <div class="form-group"><label>Autor</label><input type="text" id="book-author" maxlength="80"></div>
+                    <div class="form-group">
+                        <label>Faixa Etária</label>
+                        <select id="book-age" style="width:100%; height:48px; border-radius:15px; border:2px solid var(--linha); padding:0 12px; font-family:var(--fonte-texto);">
+                            <option value="infantil">Infantil</option>
+                            <option value="pre">Pré-adolescente</option>
+                            <option value="adolescente">Adolescente</option>
+                            <option value="adulto">Adulto</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Preço (R$)</label><input type="text" inputmode="decimal" step="0.01" min="0" id="book-price" required></div>
+                </div>
+                <div class="form-group"><label>Sinopse</label><textarea id="book-synopsis" style="height:90px;" maxlength="600"></textarea></div>
+
+                <div class="form-group" id="grupo-bobbie" style="border-top:2px dashed var(--linha); padding-top:16px; margin-top:6px;">
+                    <label>Bobbie Goods (livro de colorir deste livro) — opcional</label>
+                    <div class="drop-arquivo" id="drop-bobbie">
+                        <i data-icone="varinha" style="width:34px; height:34px; color:var(--amarelo-700)"></i>
+                        <p style="margin:8px 0 0; font-weight:700; font-family:var(--fonte-titulo);">Clique para escolher ou arraste o Bobbie Goods aqui</p>
+                        <p class="small-note">Livro de colorir inspirado neste livro. O site extrai a capa e as páginas e garante o botão de imprimir (uma página ou todas).</p>
+                    </div>
+                    <input type="file" id="bobbie-file" accept=".html,.htm,text/html" style="display:none">
+                    <div id="bobbie-info" style="display:none; margin-top:12px;">
+                        <div style="display:flex; gap:14px; align-items:center; background:var(--sucesso-fundo); padding:12px; border-radius:12px;">
+                            <img decoding="async" loading="lazy" id="preview-bobbie" style="width:54px; height:72px; object-fit:cover; border-radius:8px; box-shadow:var(--sombra-sm)" alt="Capa do Bobbie Goods">
+                            <div>
+                                <strong id="bobbie-nome" style="display:block; word-break:break-all;"></strong>
+                                <span class="small-note" id="bobbie-detalhes"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="small-note" id="bobbie-atual"></p>
+                </div>
+
+                <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:20px;">
+                    <button type="button" id="close-modal" class="btn btn-contorno">Cancelar</button>
+                    <button type="submit" class="btn btn-primario" id="salvar-livro-btn">Salvar Livro</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: NOVO BOBBIE GOODS (sozinho) ================= -->
+    <div id="bobbie-modal" class="modal-overlay" style="display:none">
+        <div class="modal-box">
+            <h2>Novo Bobbie Goods</h2>
+            <form id="add-bobbie-form">
+                <div class="form-group">
+                    <label>Arquivo do Bobbie Goods (HTML pronto)</label>
+                    <div class="drop-arquivo" id="drop-bobbie-standalone">
+                        <i data-icone="varinha" style="width:34px; height:34px; color:var(--amarelo-700)"></i>
+                        <p style="margin:8px 0 0; font-weight:700; font-family:var(--fonte-titulo);">Clique para escolher ou arraste o arquivo aqui</p>
+                        <p class="small-note">O site le a capa, conta os desenhos e garante a impressao (uma pagina ou todas)</p>
+                    </div>
+                    <input type="file" id="bobbie-file-standalone" accept=".html,.htm,text/html" style="display:none">
+                    <div id="bobbie-info-standalone" style="display:none; margin-top:12px;">
+                        <div style="display:flex; gap:14px; align-items:center; background:var(--sucesso-fundo); padding:12px; border-radius:12px;">
+                            <img decoding="async" loading="lazy" id="preview-bobbie-standalone" style="width:54px; height:72px; object-fit:cover; border-radius:8px; box-shadow:var(--sombra-sm)" alt="Capa do Bobbie Goods">
+                            <div>
+                                <strong id="bobbie-nome-standalone" style="display:block; word-break:break-all;"></strong>
+                                <span class="small-note" id="bobbie-detalhes-standalone"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Vincular a qual livro da Vila?</label>
+                    <select id="bobbie-book-select" style="width:100%; height:48px; border-radius:15px; border:2px solid var(--linha); padding:0 12px; font-family:var(--fonte-texto);"></select>
+                    <p class="small-note">O botao <strong>Colorir</strong> aparece na biblioteca dos clientes queTem este livro.</p>
+                </div>
+                <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:20px;">
+                    <button type="button" id="close-bobbie-modal" class="btn btn-contorno">Cancelar</button>
+                    <button type="submit" id="salvar-bobbie-btn" class="btn btn-primario">Salvar Bobbie Goods</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+(async function () {
+    const API = window.LDA.API;
+    const UI = window.LDA.UI;
+    const hidratarIcones = window.LDA.hidratarIcones;
+
+        
+        
+        
+
+        hidratarIcones();
+        await API.init();
+
+        let arquivoSelecionado = null;   // {file, thumb, paginas}
+        let arquivoBobbieSelecionado = null; // {texto, titulo} — Bobbie Goods do livro
+        let editandoId = null;
+        let capaEscolhida = null;  // data URI da capa escolhida (null = automática/atual)
+        const estadoLivros = { busca: '', faixa: '', situacao: '', ordem: 'titulo', crescente: true };
+
+        function baixarArquivo(nome, dados, tipo = 'application/octet-stream') {
+            const blob = dados instanceof Blob ? dados : new Blob([dados], { type: tipo });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = nome;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        }
+
+        /* ---------- autenticação ---------- */
+        document.querySelectorAll('.toggle-pass').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = document.getElementById(btn.getAttribute('data-target'));
+                input.type = input.type === 'password' ? 'text' : 'password';
+            });
+        });
+
+        async function abrirPainelSeSessaoValida() {
+            if (await API.sessaoAdminValida()) {
+                document.getElementById('auth-screen').style.display = 'none';
+                document.getElementById('admin-panel').style.display = 'grid';
+                await renderBooks();
+                await renderBobbies();
+                atualizarBotaoLiberar();
+                return true;
+            }
+            return false;
+        }
+        const jaLogado = await abrirPainelSeSessaoValida();
+
+        document.getElementById('admin-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('admin-login-btn');
+            btn.disabled = true; btn.textContent = 'Verificando…';
+            try {
+                /* SÓ valida a senha — a sessão (e o painel) só abre depois do código do e-mail */
+                await API.validarSenhaAdmin([
+                    document.getElementById('p1').value,
+                    document.getElementById('p2').value,
+                    document.getElementById('p3').value,
+                ]);
+                /* senha correta: sem verificação por e-mail -> entra direto (criando a sessão) */
+                if (!window.LDA.Verificacao.ativo()) {
+                    await API.loginAdmin([
+                        document.getElementById('p1').value,
+                        document.getElementById('p2').value,
+                        document.getElementById('p3').value,
+                    ]);
+                    await entrarNoPainel();
+                    return;
+                }
+                /* com verificação: pede o código por e-mail */
+                await pedirVerificacao();
+            } catch (err) {
+                UI.showToast(err.message, 'erro');
+                btn.disabled = false; btn.textContent = 'Desbloquear Painel';
+            }
+        });
+
+        async function entrarNoPainel() {
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('admin-panel').style.display = 'grid';
+            await renderBooks();
+            await renderBobbies();
+            atualizarBotaoLiberar();
+            UI.showToast('Bem-vinda de volta! ✨', 'sucesso');
+            const b = document.getElementById('admin-login-btn');
+            b.disabled = false; b.textContent = 'Desbloquear Painel';
+        }
+
+        /* ---------- verificação por e-mail ---------- */
+        const V = window.LDA.Verificacao;
+
+        async function pedirVerificacao() {
+            const btn = document.getElementById('admin-login-btn');
+            const status = document.getElementById('verif-status');
+            btn.disabled = true; btn.textContent = 'Enviando e-mail…';
+            document.getElementById('verif-email').textContent = (window.LDA.CONFIG.VERIFICACAO || {}).email || 'você';
+            status.textContent = 'Enviando o pedido de autorização…';
+            let enviouOk = false;
+            try {
+                const pedido = await V.iniciarVerificacao();
+                enviouOk = true;
+                document.getElementById('admin-form').style.display = 'none';
+                document.getElementById('verificacao-tela').style.display = 'block';
+                document.getElementById('verif-codigo').value = '';
+                status.innerHTML = 'E-mail enviado para <strong>' + window.LDA.UI.esc(pedido.info && pedido.info.cidade ? pedido.info.cidade : 'você') + '</strong>… ' +
+                    'confira a caixa de entrada (e o spam).';
+                setTimeout(() => { const c = document.getElementById('verif-codigo'); if (c) c.focus(); }, 300);
+            } catch (err) {
+                status.innerHTML = '<span style="color:var(--erro)">' + window.LDA.UI.esc(err.message) + '</span>';
+            }
+                        /* SEGURANCA: o codigo NUNCA aparece na tela. Se o envio falhar,
+               explica o problema e oferece reenviar - sem codigo. */
+            document.getElementById('admin-form').style.display = 'none';
+            document.getElementById('verificacao-tela').style.display = 'block';
+            if (!enviouOk) {
+                status.innerHTML += '<br>Toque em <strong>Reenviar e-mail</strong> ou use <strong>Entrar sem verificação</strong> (só neste navegador, só quem tem a senha).';
+            }
+            setTimeout(() => { const c = document.getElementById('verif-codigo'); if (c) c.focus(); }, 300);
+            btn.disabled = false; btn.textContent = 'Desbloquear Painel';
+        }
+
+        document.getElementById('verif-confirmar').addEventListener('click', async () => {
+            const digitado = document.getElementById('verif-codigo').value;
+            const r = V.codigoConfere(digitado);
+            const status = document.getElementById('verif-status');
+            if (!r.ok) {
+                status.innerHTML = '<span style="color:var(--erro)">' + window.LDA.UI.esc(r.motivo) + '</span>';
+                return;
+            }
+            const decisao = V.decisaoLocal(r.pedido.id);
+            status.innerHTML = '<span style="color:var(--sucesso)">Código confirmado. Entrando…</span>';
+            V.concluir();
+            /* só AGORA a sessão é criada (antes o painel abria só com a senha) */
+            try {
+                await API.loginAdmin([
+                    document.getElementById('p1').value,
+                    document.getElementById('p2').value,
+                    document.getElementById('p3').value,
+                ]);
+            } catch (e) { /* a senha já tinha sido validada */ }
+            await entrarNoPainel();
+            if (decisao === '1') UI.showToast('Entrada autorizada por e-mail ✅', 'sucesso');
+        });
+
+        /* emergencia: entra sem verificacao (so neste navegador, so com a senha) */
+        document.getElementById('verif-sem-verificacao').addEventListener('click', async () => {
+            if (!confirm('Entrar sem verificação por e-mail? A senha passa a valer sozinha NESTE navegador. Use só em emergência.')) return;
+            V.desligar();
+            V.concluir();
+            document.getElementById('verificacao-tela').style.display = 'none';
+            document.getElementById('admin-form').style.display = 'block';
+            /* a senha já tinha sido validada: cria a sessão e entra */
+            try {
+                await API.loginAdmin([
+                    document.getElementById('p1').value,
+                    document.getElementById('p2').value,
+                    document.getElementById('p3').value,
+                ]);
+            } catch (e) { /* seguir assim mesmo: é a saída de emergência */ }
+            entrarNoPainel();
+            UI.showToast('Verificação desligada neste navegador.', 'aviso');
+        });
+
+        document.getElementById('verif-reenviar').addEventListener('click', async () => {
+            document.getElementById('verif-status').textContent = 'Reenviando…';
+            await pedirVerificacao();
+        });
+
+        document.getElementById('verif-cancelar').addEventListener('click', () => {
+            V.concluir();
+            API.logoutAdmin();
+            document.getElementById('verificacao-tela').style.display = 'none';
+            document.getElementById('admin-form').style.display = 'block';
+            document.getElementById('verif-status').textContent = '';
+            document.getElementById('p1').value = '';
+        });
+
+        /* se a pessoa autorizou/negou em outro dispositivo, o painel avisa quando voltar */
+        setInterval(() => {
+            const p = V.pedidoAtual();
+            if (!p) return;
+            const d = V.decisaoLocal(p.id);
+            const status = document.getElementById('verif-status');
+            if (d === '1' && status && !/autorizada/i.test(status.textContent)) {
+                status.innerHTML = '<span style="color:var(--sucesso)">Você autorizou este pedido (neste navegador). Digite o código do e-mail para entrar.</span>';
+            } else if (d === '0' && status && !/negada|não autorizad/i.test(status.textContent)) {
+                status.innerHTML = '<span style="color:var(--erro)">Você NÃO autorizou este pedido (neste navegador).</span>';
+            }
+        }, 1500);
+
+        /* ---------- navegação entre abas ---------- */
+        const abas = { livros: 'view-livros', vendas: 'view-vendas', senhas: 'view-senhas', liberar: 'view-liberar', publicar: 'view-publicar', nuvem: 'view-nuvem' };
+        const botoes = { livros: 'nav-livros', vendas: 'nav-vendas', senhas: 'nav-senhas', liberar: 'nav-liberar', publicar: 'nav-publicar', nuvem: 'nav-nuvem' };
+        function mostrarAba(nome) {
+            Object.values(abas).forEach(v => document.getElementById(v).style.display = 'none');
+            document.getElementById(abas[nome]).style.display = 'block';
+            Object.entries(botoes).forEach(([chave, id]) =>
+                document.getElementById(id).classList.toggle('ativo', chave === nome));
+            if (nome === 'vendas') renderSales();
+            if (nome === 'publicar') renderPublicarStatus();
+            if (nome === 'liberar') renderLiberarEstado();
+            if (nome === 'senhas') renderSenhasStatus();
+            if (nome === 'nuvem') renderNuvemStatus();
+        }
+        Object.entries(botoes).forEach(([nome, id]) =>
+            document.getElementById(id).addEventListener('click', () => mostrarAba(nome)));
+
+        document.getElementById('nav-trancar').addEventListener('click', () => {
+            API.logoutAdmin();
+            location.reload();
+        });
+
+        /* ---------- livros ---------- */
+        function _aplicarFiltroLivros(books) {
+            const q = estadoLivros.busca.trim().toLowerCase();
+            return books.filter(b => {
+                if (q && !String(b.title || '').toLowerCase().includes(q)
+                    && !String(b.slug || '').toLowerCase().includes(q)
+                    && !String(b.autor || '').toLowerCase().includes(q)) return false;
+                if (estadoLivros.faixa && b.age !== estadoLivros.faixa) return false;
+                if (estadoLivros.situacao === 'local' && b.origem !== 'local') return false;
+                if (estadoLivros.situacao === 'oficial' && b.origem === 'local') return false;
+                return true;
+            }).sort((a, b) => {
+                const campo = estadoLivros.ordem;
+                const CAMPO_REAL = { preco: 'price', titulo: 'title', faixa: 'age', paginas: 'paginas', situacao: 'origem' };
+                const real = CAMPO_REAL[campo] || campo;
+                let va, vb;
+                if (real === 'price' || real === 'paginas') { va = Number(a[real] || 0); vb = Number(b[real] || 0); }
+                else if (real === 'origem') { va = a.origem === 'local' ? 0 : 1; vb = b.origem === 'local' ? 0 : 1; }
+                else if (real === 'age') {
+                    const ordem = { infantil: 0, pre: 1, adolescente: 2, adulto: 3 };
+                    va = ordem[a.age] ?? 9; vb = ordem[b.age] ?? 9;
+                    if (va === vb) { va = String(a.title); vb = String(b.title); }
+                } else { va = String(a[real] || a.title || '').toLowerCase(); vb = String(b[real] || b.title || '').toLowerCase(); }
+                if (va < vb) return estadoLivros.crescente ? -1 : 1;
+                if (va > vb) return estadoLivros.crescente ? 1 : -1;
+                return 0;
+            });
+        }
+
+        function renderKpis(books) {
+            const el = document.getElementById('kpis-livros');
+            if (!el) return;
+            const publicados = books.filter(b => b.origem !== 'local').length;
+            const locais = books.length - publicados;
+            el.innerHTML =
+                '<div class="kpi"><b>' + books.length + '</b><span>livros no catálogo</span></div>' +
+                '<div class="kpi"><b>' + publicados + '</b><span>publicados</span></div>' +
+                '<div class="kpi' + (locais ? ' alerta' : '') + '"><b>' + locais + '</b><span>aguardando publicação</span></div>';
+        }
+
+        function renderSetaOrdenacao() {
+            document.querySelectorAll('[data-seta]').forEach(s => { s.textContent = ''; });
+            const alvo = document.querySelector('[data-seta="' + estadoLivros.ordem + '"]');
+            if (alvo) alvo.textContent = estadoLivros.crescente ? '▲' : '▼';
+        }
+
+        async function renderBooks() {
+            const books = await API.listBooks();
+            renderKpis(books);
+            const visiveis = _aplicarFiltroLivros(books);
+            const tbody = document.getElementById('books-table-body');
+            const contagem = document.getElementById('contagem-livros');
+            if (contagem) {
+                contagem.textContent = visiveis.length === books.length
+                    ? (books.length + ' livro(s) no total')
+                    : (visiveis.length + ' de ' + books.length + ' livro(s) — filtro ativo');
+            }
+            renderSetaOrdenacao();
+            if (!visiveis.length) {
+                tbody.innerHTML = '<tr><td colspan="6" class="vazio-tabela">' +
+                    'Nenhum livro encontrado com esses filtros.<br>' +
+                    '<button class="btn btn-contorno" style="margin-top:12px" data-limpar-vazio>Limpar filtros</button>' +
+                    '</td></tr>';
+                const btnLimpar = tbody.querySelector('[data-limpar-vazio]');
+                if (btnLimpar) btnLimpar.addEventListener('click', () => document.getElementById('limpar-filtros').click());
+                hidratarIcones();
+                return;
+            }
+            tbody.innerHTML = visiveis.map(book => `
+                <tr data-id="${book.id}">
+                    <td style="display:flex; gap:12px; align-items:center;">
+                        ${UI.imgTag(book.cover || '', 'Capa de ' + book.title, 'mini-capa')}
+                        <strong>${UI.esc(book.title)}</strong>
+                    </td>
+                    <td>${UI.faixas[book.age] ? UI.faixas[book.age].nome : book.age}</td>
+                    <td>${UI.formatarPreco(book.price)}</td>
+                    <td>${book.paginas ? book.paginas + ' pág.' : '—'}</td>
+                    <td>${book.origem === 'local'
+                        ? '<span class="estado-pill estado-pendente">Local</span>'
+                        : '<span class="estado-pill estado-ok">Publicado</span>'}</td>
+                    <td style="white-space:nowrap;">
+                        <button class="btn-tabela btn-editar" data-editar="${book.id}">✏️ Editar</button>
+                        <button class="btn-tabela btn-remover" data-remover="${book.id}">🗑️ Remover</button>
+                    </td>
+                </tr>
+            `).join('');
+            hidratarIcones();
+
+            tbody.querySelectorAll('[data-editar]').forEach(btn => btn.addEventListener('click', () => abrirModalEditar(btn.dataset.editar)));
+            tbody.querySelectorAll('[data-remover]').forEach(btn => btn.addEventListener('click', async () => {
+                const book = await API.getBook(btn.dataset.remover);
+                if (confirm('Remover "' + (book ? book.title : 'este livro') + '" do catálogo? Quem já o comprou perde o acesso à leitura.')) {
+                    await API.deleteBook(btn.dataset.remover);
+                    UI.showToast('Livro removido do catálogo.', 'sucesso');
+                    renderBooks();
+                    renderBobbies();
+                }
+            }));
+        }
+
+        /* controles da barra de ferramentas */
+        document.getElementById('busca-livro').addEventListener('input', e => { estadoLivros.busca = e.target.value; renderBooks(); });
+        document.getElementById('filtro-faixa').addEventListener('change', e => { estadoLivros.faixa = e.target.value; renderBooks(); });
+        document.getElementById('filtro-situacao').addEventListener('change', e => { estadoLivros.situacao = e.target.value; renderBooks(); });
+        document.getElementById('limpar-filtros').addEventListener('click', () => {
+            estadoLivros.busca = ''; estadoLivros.faixa = ''; estadoLivros.situacao = '';
+            document.getElementById('busca-livro').value = '';
+            document.getElementById('filtro-faixa').value = '';
+            document.getElementById('filtro-situacao').value = '';
+            renderBooks();
+        });
+        document.querySelectorAll('th.ordenavel').forEach(th => th.addEventListener('click', () => {
+            const campo = th.dataset.ordenar;
+            if (estadoLivros.ordem === campo) estadoLivros.crescente = !estadoLivros.crescente;
+            else { estadoLivros.ordem = campo; estadoLivros.crescente = true; }
+            renderBooks();
+        }));
+
+        /* ---------- modal adicionar/editar ---------- */
+        const modal = document.getElementById('add-modal');
+        function abrirModalAdicionar() {
+            editandoId = null;
+            arquivoSelecionado = null;
+            arquivoBobbieSelecionado = null;
+            capaEscolhida = null;
+            document.getElementById('preview-capa-atual').src = '';
+            document.getElementById('remover-capa-btn').style.display = 'none';
+            document.getElementById('bobbie-info').style.display = 'none';
+            document.getElementById('drop-bobbie').classList.remove('com-arquivo');
+            document.getElementById('bobbie-atual').textContent = '';
+            document.getElementById('modal-titulo').textContent = 'Novo Livro Mágico';
+            document.getElementById('grupo-arquivo').style.display = 'block';
+            document.getElementById('book-title').value = '';
+            document.getElementById('book-author').value = '';
+            document.getElementById('book-age').value = 'infantil';
+            document.getElementById('book-price').value = '';
+            document.getElementById('book-synopsis').value = '';
+            document.getElementById('arquivo-info').style.display = 'none';
+            document.getElementById('drop-arquivo').classList.remove('com-arquivo');
+            document.getElementById('salvar-livro-btn').textContent = 'Salvar Livro';
+            modal.style.display = 'flex';
+        }
+
+        async function abrirModalEditar(id) {
+            const book = await API.getBook(id);
+            if (!book) return;
+            editandoId = id;
+            arquivoSelecionado = null;
+            arquivoBobbieSelecionado = null;
+            capaEscolhida = null;
+            document.getElementById('preview-capa-atual').src = book.cover || UI.capaFallback(book.title);
+            document.getElementById('remover-capa-btn').style.display = 'none';
+            document.getElementById('bobbie-info').style.display = 'none';
+            document.getElementById('drop-bobbie').classList.remove('com-arquivo');
+            const boAtual = await API.getBobbieDoLivro(id);
+            document.getElementById('bobbie-atual').textContent = boAtual
+                ? ('Bobbie Goods atual: ' + boAtual.titulo + ' — envie um novo arquivo para substituir.')
+                : 'Este livro ainda nao tem Bobbie Goods. Envie o arquivo para criar um.';
+            document.getElementById('modal-titulo').textContent = 'Editar: ' + book.title;
+            document.getElementById('grupo-arquivo').style.display = 'none'; // edição é só de metadados
+            document.getElementById('book-title').value = book.title;
+            document.getElementById('book-author').value = book.autor || '';
+            document.getElementById('book-age').value = book.age;
+            document.getElementById('book-price').value = book.price;
+            document.getElementById('book-synopsis').value = book.synopsis || '';
+            document.getElementById('salvar-livro-btn').textContent = 'Salvar Alterações';
+            modal.style.display = 'flex';
+        }
+
+        document.getElementById('open-add-modal').addEventListener('click', abrirModalAdicionar);
+        document.getElementById('close-modal').addEventListener('click', () => modal.style.display = 'none');
+        modal.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; });
+
+        /* ---------- escolher a capa ---------- */
+        const capaInput = document.getElementById('capa-file');
+        capaInput.addEventListener('change', async () => {
+            const f = capaInput.files && capaInput.files[0];
+            if (!f) return;
+            const btn = capaInput.closest('label');
+            try {
+                const dataUri = await window.LDA.imagemParaCapa(f);
+                capaEscolhida = dataUri;
+                document.getElementById('preview-capa-atual').src = dataUri;
+                document.getElementById('remover-capa-btn').style.display = 'inline-flex';
+                btn.style.opacity = '.6';
+                UI.showToast('Capa escolhida! Salve o livro para aplicar.', 'sucesso');
+            } catch (err) {
+                UI.showToast(err.message, 'erro');
+            }
+        });
+        document.getElementById('remover-capa-btn').addEventListener('click', () => {
+            capaEscolhida = null;
+            document.getElementById('preview-capa-atual').src = '';
+            document.getElementById('remover-capa-btn').style.display = 'none';
+            const btn = capaInput.closest('label');
+            if (btn) btn.style.opacity = '';
+            UI.showToast('Escolha desfeita — volta a capa automática.', 'aviso');
+        });
+
+        /* upload do arquivo do livro */
+        const drop = document.getElementById('drop-arquivo');
+        const fileInput = document.getElementById('book-file');
+        drop.addEventListener('click', () => fileInput.click());
+        ['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.style.borderColor = 'var(--rosa-600)'; }));
+        ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.style.borderColor = ''; }));
+        drop.addEventListener('drop', e => {
+            const f = e.dataTransfer.files && e.dataTransfer.files[0];
+            if (f) tratarArquivoLivro(f);
+        });
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files[0]) tratarArquivoLivro(fileInput.files[0]);
+        });
+
+        async function tratarArquivoLivro(file) {
+            if (!/\.html?$/i.test(file.name)) {
+                UI.showToast('Escolha um arquivo .html do livro.', 'erro');
+                return;
+            }
+            try {
+                const { formatarLivroHTML } = window.LDA;
+                const texto = await file.text();
+                const { titulo, thumb, numPaginas } = await formatarLivroHTML(texto);
+
+                arquivoSelecionado = { texto, thumb, numPaginas };
+                document.getElementById('book-title').value = document.getElementById('book-title').value || titulo;
+                document.getElementById('arquivo-nome').textContent = file.name;
+                document.getElementById('arquivo-detalhes').textContent =
+                    (numPaginas ? numPaginas + ' páginas • ' : '') + (file.size / 1024 / 1024).toFixed(2) + ' MB';
+                document.getElementById('preview-capa').src = thumb || UI.capaFallback(titulo);
+                document.getElementById('arquivo-info').style.display = 'block';
+                drop.classList.add('com-arquivo');
+                UI.showToast('Livro lido com sucesso! Confira os dados ao lado.', 'sucesso');
+            } catch (err) {
+                UI.showToast(err.message, 'erro');
+                arquivoSelecionado = null;
+                document.getElementById('arquivo-info').style.display = 'none';
+                drop.classList.remove('com-arquivo');
+            }
+        }
+
+        document.getElementById('add-book-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('salvar-livro-btn');
+            const meta = {
+                id: editandoId || undefined,
+                title: document.getElementById('book-title').value,
+                autor: document.getElementById('book-author').value,
+                age: document.getElementById('book-age').value,
+                price: document.getElementById('book-price').value,   /* o API aceita "19,90" e normaliza */
+                synopsis: document.getElementById('book-synopsis').value,
+                cover: capaEscolhida || undefined,
+            };
+            try {
+                btn.disabled = true; btn.textContent = 'Salvando…';
+                let livroSalvo = null;
+                if (editandoId) {
+                    await API.salvarMetadados(meta);
+                    livroSalvo = await API.getBook(editandoId);
+                    UI.showToast('Livro atualizado!', 'sucesso');
+                } else {
+                    if (!arquivoSelecionado) throw new Error('Escolha o arquivo HTML do livro primeiro.');
+                    const fileLike = { text: async () => arquivoSelecionado.texto };
+                    livroSalvo = await API.adicionarLivroDeArquivo(fileLike, meta);
+                    UI.showToast('Livro adicionado! Lembre-se de publicar para todos verem.', 'sucesso');
+                }
+                /* anexa o Bobbie Goods escolhido neste mesmo momento */
+                if (arquivoBobbieSelecionado && livroSalvo) {
+                    const bobbieFile = { text: async () => arquivoBobbieSelecionado.texto };
+                    const bo = await API.adicionarBobbieDeArquivo(bobbieFile, {
+                        bookId: livroSalvo.id,
+                        titulo: arquivoBobbieSelecionado.titulo,
+                        autor: meta.autor,
+                    });
+                    UI.showToast('Bobbie Goods anexado: ' + bo.titulo, 'sucesso');
+                }
+                modal.style.display = 'none';
+                btn.disabled = false; btn.textContent = 'Salvar Livro';
+                renderBooks();
+                renderBobbies();
+            } catch (err) {
+                UI.showToast(err.message, 'erro');
+                btn.disabled = false; btn.textContent = editandoId ? 'Salvar Alterações' : 'Salvar Livro';
+            }
+        });
+
+        /* ---------- Bobbie Goods (upload) ---------- */
+        const dropBobbie = document.getElementById('drop-bobbie');
+        const fileBobbie = document.getElementById('bobbie-file');
+        dropBobbie.addEventListener('click', () => fileBobbie.click());
+        ['dragover', 'dragenter'].forEach(ev => dropBobbie.addEventListener(ev, e => { e.preventDefault(); dropBobbie.style.borderColor = 'var(--rosa-600)'; }));
+        ['dragleave', 'drop'].forEach(ev => dropBobbie.addEventListener(ev, e => { e.preventDefault(); dropBobbie.style.borderColor = ''; }));
+        dropBobbie.addEventListener('drop', e => {
+            const f = e.dataTransfer.files && e.dataTransfer.files[0];
+            if (f) tratarArquivoBobbie(f);
+        });
+        fileBobbie.addEventListener('change', () => {
+            if (fileBobbie.files[0]) tratarArquivoBobbie(fileBobbie.files[0]);
+        });
+
+        async function tratarArquivoBobbie(file) {
+            if (!/\.html?$/i.test(file.name)) { UI.showToast('Escolha um arquivo .html do Bobbie Goods.', 'erro'); return; }
+            try {
+                const texto = await file.text();
+                const info = await window.LDA.formatarBobbieHTML(texto);
+                arquivoBobbieSelecionado = { texto: texto, titulo: info.titulo };
+                document.getElementById('bobbie-nome').textContent = info.titulo;
+                document.getElementById('bobbie-detalhes').textContent = info.desenhos + ' desenhos + capa • ' + (file.size / 1024 / 1024).toFixed(2) + ' MB';
+                document.getElementById('preview-bobbie').src = info.cover;
+                document.getElementById('bobbie-info').style.display = 'block';
+                dropBobbie.classList.add('com-arquivo');
+                UI.showToast('Bobbie Goods lido! Capa e paginas extraidas.', 'sucesso');
+            } catch (err) {
+                UI.showToast(err.message, 'erro');
+                arquivoBobbieSelecionado = null;
+                document.getElementById('bobbie-info').style.display = 'none';
+                dropBobbie.classList.remove('com-arquivo');
+            }
+        }
+
+        /* ---------- Bobbie Goods: painel (listar, vincular, remover) ---------- */
+        async function renderBobbies() {
+            const container = document.getElementById('bobbies-painel');
+            if (!container) return;
+            const bobbies = await API.listBobbies();
+            const livros = await API.listBooks();
+            if (!bobbies.length) {
+                container.innerHTML = '<p class="text-suave">Nenhum Bobbie Goods ainda. Envie um arquivo .html pelo botao <strong>+ Bobbie Goods</strong> ou anexe um junto com um livro.</p>';
+                return;
+            }
+            container.innerHTML = '<table class="tabela-livros"><thead><tr>' +
+                '<th>Bobbie Goods</th><th>Paginas</th><th>Vinculado a</th><th>Acoes</th>' +
+                '</tr></thead><tbody>' +
+                bobbies.map(b => {
+                    const livro = livros.find(l => String(l.id) === String(b.bookId));
+                    return '<tr>' +
+                        '<td style="display:flex;gap:12px;align-items:center;">' +
+                        UI.imgTag(b.cover || '', 'Capa de ' + b.titulo, 'mini-capa') +
+                        '<strong>' + UI.esc(b.titulo) + '</strong></td>' +
+                        '<td>' + (b.paginas || 0) + ' (' + (b.desenhos || 0) + ' desenhos)</td>' +
+                        '<td>' + UI.esc(livro ? livro.title : 'sem vinculo') + '</td>' +
+                        '<td style="white-space:nowrap;">' +
+                        '<select class="btn-tabela" data-vincular="' + b.slug + '" style="padding:6px 8px;">' +
+                        '<option value="">— trocar livro —</option>' +
+                        livros.map(l => '<option value="' + l.id + '"' + (String(l.id) === String(b.bookId) ? ' selected' : '') + '>' + UI.esc(l.title) + '</option>').join('') +
+                        '</select> ' +
+                        '<button class="btn-tabela btn-remover" data-remover-bobbie="' + b.slug + '">Remover</button>' +
+                        '</td></tr>';
+                }).join('') + '</tbody></table>';
+
+            container.querySelectorAll('[data-vincular]').forEach(sel => sel.addEventListener('change', async () => {
+                const bookId = sel.value;
+                if (!bookId) return;
+                try {
+                    await API.vincularBobbie(sel.dataset.vincular, bookId);
+                    UI.showToast('Bobbie Goods vinculado!', 'sucesso');
+                    renderBobbies();
+                    renderBooks();
+                } catch (e) {
+                    UI.showToast(e.message, 'erro');
+                    renderBobbies();
+                }
+            }));
+            container.querySelectorAll('[data-remover-bobbie]').forEach(btn => btn.addEventListener('click', async () => {
+                const slug = btn.dataset.removerBobbie;
+                const b = await API.getBobbie(slug);
+                if (confirm('Remover o Bobbie Goods "' + (b ? b.titulo : slug) + '"?')) {
+                    await API.deleteBobbie(slug);
+                    UI.showToast('Bobbie Goods removido.', 'sucesso');
+                    renderBobbies();
+                    renderBooks();
+                }
+            }));
+        }
+
+        /* ---------- Bobbie Goods: modal standalone ---------- */
+        const modalBobbie = document.getElementById('bobbie-modal');
+        let bobbieSoltoSelecionado = null;
+        const dropBobbieSolto = document.getElementById('drop-bobbie-standalone');
+        const fileBobbieSolto = document.getElementById('bobbie-file-standalone');
+        dropBobbieSolto.addEventListener('click', () => fileBobbieSolto.click());
+        ['dragover', 'dragenter'].forEach(ev => dropBobbieSolto.addEventListener(ev, e => { e.preventDefault(); dropBobbieSolto.style.borderColor = 'var(--rosa-600)'; }));
+        ['dragleave', 'drop'].forEach(ev => dropBobbieSolto.addEventListener(ev, e => { e.preventDefault(); dropBobbieSolto.style.borderColor = ''; }));
+        dropBobbieSolto.addEventListener('drop', e => {
+            const f = e.dataTransfer.files && e.dataTransfer.files[0];
+            if (f) tratarArquivoBobbieSolto(f);
+        });
+        fileBobbieSolto.addEventListener('change', () => {
+            if (fileBobbieSolto.files[0]) tratarArquivoBobbieSolto(fileBobbieSolto.files[0]);
+        });
+
+        async function tratarArquivoBobbieSolto(file) {
+            if (!/\.html?$/i.test(file.name)) { UI.showToast('Escolha um arquivo .html do Bobbie Goods.', 'erro'); return; }
+            try {
+                const texto = await file.text();
+                const info = await window.LDA.formatarBobbieHTML(texto);
+                bobbieSoltoSelecionado = { texto: texto, titulo: info.titulo };
+                document.getElementById('bobbie-nome-standalone').textContent = info.titulo;
+                document.getElementById('bobbie-detalhes-standalone').textContent = info.desenhos + ' desenhos + capa • ' + (file.size / 1024 / 1024).toFixed(2) + ' MB';
+                document.getElementById('preview-bobbie-standalone').src = info.cover;
+                document.getElementById('bobbie-info-standalone').style.display = 'block';
+                dropBobbieSolto.classList.add('com-arquivo');
+                UI.showToast('Bobbie Goods lido! Escolha o livro e salve.', 'sucesso');
+            } catch (err) {
+                UI.showToast(err.message, 'erro');
+                bobbieSoltoSelecionado = null;
+                document.getElementById('bobbie-info-standalone').style.display = 'none';
+                dropBobbieSolto.classList.remove('com-arquivo');
+            }
+        }
+
+        document.getElementById('open-add-bobbie').addEventListener('click', async () => {
+            bobbieSoltoSelecionado = null;
+            document.getElementById('bobbie-info-standalone').style.display = 'none';
+            dropBobbieSolto.classList.remove('com-arquivo');
+            const select = document.getElementById('bobbie-book-select');
+            const livros = await API.listBooks();
+            select.innerHTML = '<option value="">— escolha um livro —</option>' +
+                livros.map(l => '<option value="' + l.id + '">' + UI.esc(l.title) + '</option>').join('');
+            modalBobbie.style.display = 'flex';
+        });
+        document.getElementById('close-bobbie-modal').addEventListener('click', () => { modalBobbie.style.display = 'none'; });
+        modalBobbie.addEventListener('click', e => { if (e.target === modalBobbie) modalBobbie.style.display = 'none'; });
+        document.getElementById('add-bobbie-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('salvar-bobbie-btn');
+            try {
+                if (!bobbieSoltoSelecionado) throw new Error('Escolha o arquivo do Bobbie Goods primeiro.');
+                const bookId = document.getElementById('bobbie-book-select').value;
+                if (!bookId) throw new Error('Escolha a qual livro este Bobbie Goods pertence.');
+                btn.disabled = true; btn.textContent = 'Salvando…';
+                const arquivo = { text: async () => bobbieSoltoSelecionado.texto };
+                await API.adicionarBobbieDeArquivo(arquivo, { bookId: bookId, titulo: bobbieSoltoSelecionado.titulo });
+                UI.showToast('Bobbie Goods salvo! Publique para que todos vejam.', 'sucesso');
+                modalBobbie.style.display = 'none';
+                btn.disabled = false; btn.textContent = 'Salvar Bobbie Goods';
+                renderBobbies();
+                renderBooks();
+            } catch (err) {
+                UI.showToast(err.message, 'erro');
+                btn.disabled = false; btn.textContent = 'Salvar Bobbie Goods';
+            }
+        });
+
+        /* ---------- vendas ---------- */
+        async function renderSales() {
+            const sales = await API.getSales();
+            const container = document.getElementById('sales-list');
+            const kpis = document.getElementById('sales-kpis');
+            if (kpis) {
+                const reais = sales.filter(s => !s.test);
+                const faturamento = reais.reduce((soma, s) => soma + (Number(s.price) || 0), 0);
+                kpis.innerHTML =
+                    '<div class="kpi"><b>' + sales.length + '</b><span>venda(s) no total</span></div>' +
+                    '<div class="kpi"><b>' + reais.length + '</b><span>venda(s) reais</span></div>' +
+                    '<div class="kpi"><b>' + UI.formatarPreco(faturamento) + '</b><span>faturamento</span></div>' +
+                    '<div class="kpi' + (sales.some(s => s.test) ? ' alerta' : '') + '"><b>' +
+                    sales.filter(s => s.test).length + '</b><span>venda(s) de teste</span></div>';
+            }
+            if (!sales.length) {
+                container.innerHTML = '<p class="text-suave">Nenhuma venda realizada ainda.</p>';
+                return;
+            }
+            const livros = {};
+            (await API.listBooks()).forEach(l => livros[String(l.id)] = l.title);
+            container.innerHTML = '<table class="tabela-livros"><thead><tr><th>Livro</th><th>Comprador</th><th>Valor</th><th>Data</th><th>Tipo</th></tr></thead><tbody>' +
+                sales.slice().reverse().map(s => `
+                    <tr>
+                        <td>${UI.esc(livros[String(s.bookId)] || s.titulo || ('Livro ' + s.bookId))}</td>
+                        <td>${UI.esc(s.email || '—')}</td>
+                        <td>${s.price == null ? '—' : UI.formatarPreco(s.price)}</td>
+                        <td>${new Date(s.date).toLocaleString('pt-BR')}</td>
+                        <td>${s.test ? '<span class="estado-pill estado-teste">TESTE</span>' : '<span class="estado-pill estado-ok">Real</span>'}</td>
+                    </tr>`).join('') + '</tbody></table>';
+        }
+
+        /* exporta as vendas em CSV (abre no Excel/Planilhas) */
+        document.getElementById('exportar-vendas').addEventListener('click', async () => {
+            const sales = await API.getSales();
+            if (!sales.length) { UI.showToast('Nenhuma venda para exportar.', 'aviso'); return; }
+            const livros = {};
+            (await API.listBooks()).forEach(l => livros[String(l.id)] = l.title);
+            const linhas = [['Livro', 'Comprador', 'Valor (R$)', 'Data', 'Teste']];
+            sales.forEach(s => linhas.push([
+                String(livros[String(s.bookId)] || s.titulo || ('Livro ' + s.bookId)).replace(/[;"\r\n]/g, ' '),
+                String(s.email || '-').replace(/[;"\r\n]/g, ' '),
+                s.price == null ? '' : String(s.price).replace('.', ','),
+                new Date(s.date).toLocaleString('pt-BR'),
+                s.test ? 'sim' : 'nao',
+            ]));
+            const csv = linhas.map(l => l.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+            baixarArquivo('vendas-' + new Date().toISOString().slice(0, 10) + '.csv', '\ufeff' + csv, 'text/csv');
+            UI.showToast('Vendas exportadas em CSV!', 'sucesso');
+        });
+
+        /* ---------- acesso liberado ---------- */
+        function atualizarBotaoLiberar() {
+            const btn = document.getElementById('nav-liberar');
+            const ativo = API.modoTesteAtivo();
+            btn.classList.toggle('liberado', !ativo);
+            btn.classList.toggle('liberado-ativo', ativo);
+            btn.innerHTML = ativo ? '⛔ Desativar Acesso Liberado' : '✨ Acesso Liberado';
+        }
+
+        function renderLiberarEstado() {
+            const ativo = API.modoTesteAtivo();
+            document.getElementById('liberar-estado').innerHTML = ativo ? `
+                <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                    <span class="estado-pill estado-teste" style="font-size:var(--fs-base); padding:8px 16px;">MODO DE TESTES ATIVO</span>
+                    <p class="text-suave" style="flex:1; min-width:240px; margin:0;">As compras estão instantâneas e grátis neste navegador. Desativar remove as compras de teste das bibliotecas.</p>
+                    <button class="btn btn-perigo" id="btn-desligar-teste">Desativar agora</button>
+                    <a href="../index.html" class="btn btn-destaque">Ir comprar de teste →</a>
+                </div>` : `
+                <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                    <span class="estado-pill estado-ok" style="font-size:var(--fs-base); padding:8px 16px;">MODO DESATIVADO</span>
+                    <p class="text-suave" style="flex:1; min-width:240px; margin:0;">Ative para voltar ao início do site podendo adquirir qualquer livro com um clique, sem pagar nada.</p>
+                    <button class="btn btn-destaque" id="btn-ligar-teste">✨ Ativar Acesso Liberado</button>
+                </div>`;
+            const ligar = document.getElementById('btn-ligar-teste');
+            const desligar = document.getElementById('btn-desligar-teste');
+            if (ligar) ligar.addEventListener('click', async () => {
+                await API.ativarModoTeste();
+                atualizarBotaoLiberar();
+                renderLiberarEstado();
+                UI.showToast('Acesso Liberado! Você pode voltar ao início e comprar qualquer livro de graça.', 'sucesso');
+                setTimeout(() => location.href = '../index.html', 1200);
+            });
+            if (desligar) desligar.addEventListener('click', async () => {
+                await API.desativarModoTeste();
+                atualizarBotaoLiberar();
+                renderLiberarEstado();
+                UI.showToast('Modo de testes desativado. Compras de teste foram removidas.', 'aviso');
+            });
+        }
+
+        document.getElementById('nav-liberar').addEventListener('click', async () => {
+            // o clique na aba apenas mostra o painel; o liga/desliga fica nos botões internos
+            mostrarAba('liberar');
+        });
+
+        /* ---------- senhas do painel ---------- */
+        async function renderSenhasStatus() {
+            const st = await API.statusSenhasPainel();
+            const el = document.getElementById('senhas-status');
+            if (!el) return;
+            el.innerHTML = `
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <span class="estado-pill estado-ok">${st.doConfig} senha(s) no site (js/config.js)</span>
+                    ${st.trocadas ? '<span class="estado-pill estado-pendente">senha trocada neste navegador</span>' : ''}
+                    <span class="estado-pill estado-ok">origem: ${st.origem}</span>
+                </div>`;
+            renderVerificacaoStatus();
+        }
+
+        /* ---------- verificação de entrada por e-mail ---------- */
+        function renderVerificacaoStatus() {
+            const el = document.getElementById('verificacao-status');
+            const btn = document.getElementById('alternar-verificacao');
+            if (!el || !btn) return;
+            const cfg = (window.LDA.CONFIG.VERIFICACAO || {});
+            const email = cfg.email || '—';
+            const comVerificacao = window.LDA.Verificacao.ativo();
+            ['verif-email-cfg', 'verif-email-cfg2'].forEach(id => {
+                const e = document.getElementById(id);
+                if (e) e.textContent = email;
+            });
+            el.innerHTML = `
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <span class="estado-pill ${comVerificacao ? 'estado-ok' : 'estado-pendente'}">
+                        ${comVerificacao ? 'verificação LIGADA' : 'verificação DESLIGADA (só neste navegador)'}
+                    </span>
+                    <span class="estado-pill estado-ok">e-mail: ${window.LDA.UI.esc(email)}</span>
+                </div>`;
+            btn.textContent = comVerificacao ? 'Desligar verificação (emergência)' : 'Ligar verificação por e-mail';
+        }
+        document.getElementById('alternar-verificacao').addEventListener('click', async () => {
+            const Vf = window.LDA.Verificacao;
+            if (Vf.ativo()) {
+                if (!confirm('Desligar a verificação por e-mail? A senha passa a entrar direto (só neste navegador).')) return;
+                Vf.desligar();
+                UI.showToast('Verificação desligada neste navegador.', 'aviso');
+            } else {
+                Vf.ligar();
+                UI.showToast('Verificação por e-mail ligada.', 'sucesso');
+            }
+            renderVerificacaoStatus();
+        });
+        renderVerificacaoStatus();
+
+        document.getElementById('senhas-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const s1 = document.getElementById('senha-nova').value;
+            const s2 = document.getElementById('senha-nova2').value;
+            const btn = document.getElementById('salvar-senha-btn');
+            if (s1 !== s2) { UI.showToast('As duas senhas não são iguais.', 'erro'); return; }
+            btn.disabled = true; btn.textContent = 'Salvando…';
+            try {
+                await API.definirSenhasPainel(s1);
+                document.getElementById('senha-nova').value = '';
+                document.getElementById('senha-nova2').value = '';
+                UI.showToast('Senha trocada! Da próxima vez entre com a nova.', 'sucesso');
+                await renderSenhasStatus();
+            } catch (err) {
+                UI.showToast(err.message, 'erro');
+            }
+            btn.disabled = false; btn.textContent = 'Salvar nova senha';
+        });
+
+        document.getElementById('restaurar-senhas-btn').addEventListener('click', async () => {
+            if (!confirm('Voltar a usar as senhas que estão no js/config.js?')) return;
+            await API.restaurarSenhasPainel();
+            UI.showToast('Pronto! Agora valem as senhas do site.', 'sucesso');
+            await renderSenhasStatus();
+        });
+
+        /* ---------- NUVEM (repositório privado no GitHub) ---------- */
+        const G = window.LDA.GitHub;
+
+        function estadoBotoesNuvem(travado, texto) {
+            ['nuvem-testar', 'nuvem-enviar', 'nuvem-baixar', 'nuvem-backup-completo', 'nuvem-esquecer'].forEach(id => {
+                const b = document.getElementById(id);
+                if (b) b.disabled = !!travado;
+            });
+            const st = document.getElementById('nuvem-status');
+            if (st && texto) st.innerHTML = '<div style="display:flex; gap:10px; flex-wrap:wrap;"><span class="estado-pill estado-pendente">' + window.LDA.UI.esc(texto) + '</span></div>';
+        }
+
+        function nuvemLerFormulario() {
+            /* o repositório vem da config (fixo); do formulário só entra o token */
+            const cfg = G.lerCfg();
+            const token = (document.getElementById('nuvem-token').value || '').trim();
+            if (token) cfg.token = token;
+            if (cfg.token) G.salvarCfg(cfg);
+            return cfg;
+        }
+
+        function nuvemPreencherFormulario(cfg) {
+            const campoT = document.getElementById('nuvem-token');
+            if (campoT && cfg.token) campoT.value = cfg.token;
+            const fixos = document.getElementById('nuvem-campos-fixos');
+            if (fixos && cfg.dono) fixos.innerHTML = 'Repositório do backup: <strong>' + window.LDA.UI.esc(cfg.dono + '/' + cfg.repositorio) + '</strong> (privado, sempre o mesmo).';
+        }
+
+        async function renderNuvemStatus() {
+            const cfg = G.lerCfg();
+            nuvemPreencherFormulario(cfg);
+            const st = document.getElementById('nuvem-status');
+            if (!st) return;
+            if (!cfg.token) {
+                st.innerHTML = '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+                    '<span class="estado-pill estado-pendente">falta só o token de acesso (cole abaixo)</span></div>';
+                return;
+            }
+            st.innerHTML = '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+                '<span class="estado-pill estado-ok">configurada: ' + window.LDA.UI.esc(cfg.dono + '/' + cfg.repositorio) + '</span>' +
+                (cfg.ultimoEnvio ? '<span class="estado-pill estado-ok">último envio: ' + window.LDA.UI.esc(new Date(cfg.ultimoEnvio).toLocaleString('pt-BR')) + '</span>' : '') +
+                '</div>';
+        }
+
+
+
+        /* envia o SITE INTEIRO (todos os arquivos) para o repositório */
+        async function enviarSiteCompleto(mensagem) {
+            const cfg = G.lerCfg();
+            if (!cfg.token || !G.configurado()) throw new Error('Nuvem não configurada (falta o token).');
+            const lista = window.LDA_SITE_ARQUIVOS || [];
+            const pacote = [];
+            let falhas = 0;
+            for (const caminho of lista) {
+                try {
+                    const res = await fetch('../' + caminho, { cache: 'no-store' });
+                    if (res.ok) pacote.push({ caminho: caminho, conteudo: await res.text() });
+                    else falhas++;
+                } catch (e) { falhas++; }
+            }
+            /* catálogo e livros (sempre fresquinhos, do banco do navegador) */
+            const pub = await API.gerarPublicacaoJs();
+            pacote.push({ caminho: 'js/catalogo-dados.js', conteudo: pub.catalogo });
+            for (const item of pub.itens) pacote.push({ caminho: item.caminho, conteudo: item.conteudo });
+            if (!pacote.length) throw new Error('Nenhum arquivo para enviar.');
+            const r = await G.enviar(cfg, pacote, mensagem || 'Backup completo do site — ' + new Date().toLocaleString('pt-BR'));
+            return { arquivos: r.arquivos, commit: r.commit, falhas };
+        }
+
+        /* PUBLICAR = atualizar o site. Além do pacote .zip, manda tudo para o
+           repositório (o backup do site) — sozinho, sem perguntar. */
+        async function publicarEnviarParaNuvem() {
+            try {
+                const cfg = G.lerCfg();
+                if (!cfg.token) return;                  /* sem token: só não manda */
+                if (!G.configurado()) return;
+                const pub = await API.gerarPublicacaoJs();
+                const pacote = [{ nome: 'js/catalogo-dados.js', dados: pub.catalogo }];
+                for (const item of pub.itens) pacote.push({ nome: item.caminho, dados: item.conteudo });
+                const r = await G.enviar(cfg, pacote, 'Publicação do painel — ' + new Date().toLocaleString('pt-BR'));
+                UI.showToast('Publicado! Backup no GitHub atualizado (' + r.arquivos + ' arquivos, commit ' + r.commit + ').', 'sucesso');
+            } catch (e) {
+                UI.showToast('Publicado, mas o backup no GitHub falhou: ' + e.message, 'aviso');
+            }
+        }
+        document.getElementById('nuvem-testar').addEventListener('click', async () => {
+            estadoBotoesNuvem(true, 'Testando a conexão com o GitHub…');
+            try {
+                const cfg = G.salvarCfg(nuvemLerFormulario());
+                const info = await G.inspecionar(cfg);
+                document.getElementById('nuvem-status').innerHTML =
+                    '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+                    '<span class="estado-pill estado-ok">conectado: ' + window.LDA.UI.esc(info.repo) + '</span>' +
+                    '<span class="estado-pill ' + (info.privado ? 'estado-ok' : 'estado-pendente') + '">' + (info.privado ? 'repositório privado' : 'ATENÇÃO: repositório público') + '</span>' +
+                    '<span class="estado-pill estado-ok">' + info.livros + ' livro(s) na nuvem</span>' +
+                    '<span class="estado-pill estado-ok">' + info.bobbies + ' Bobbie Goods na nuvem</span>' +
+                    '</div>';
+                UI.showToast('Conexão com a nuvem ok!', 'sucesso');
+            } catch (err) {
+                document.getElementById('nuvem-status').innerHTML = '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+                    '<span class="estado-pill estado-pendente">' + window.LDA.UI.esc(err.message) + '</span></div>';
+                UI.showToast(err.message, 'erro');
+            }
+            estadoBotoesNuvem(false);
+        });
+
+        document.getElementById('nuvem-enviar').addEventListener('click', async () => {
+            estadoBotoesNuvem(true, 'Enviando o site completo…');
+            try {
+                const cfg = G.salvarCfg(nuvemLerFormulario());
+                if (!cfg.token || !G.configurado()) throw new Error('Falta o token de acesso da nuvem.');
+                const r = await enviarSiteCompleto('Backup do painel da professora — site completo');
+                document.getElementById('nuvem-status').innerHTML =
+                    '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+                    '<span class="estado-pill estado-ok">enviado: ' + r.arquivos + ' arquivo(s)</span>' +
+                    '<span class="estado-pill estado-ok">commit ' + window.LDA.UI.esc(r.commit) + '</span>' +
+                    '<span class="estado-pill estado-ok">' + window.LDA.UI.esc(new Date().toLocaleString('pt-BR')) + '</span></div>';
+                UI.showToast('Site completo enviado para o GitHub (' + r.arquivos + ' arquivos)!', 'sucesso');
+            } catch (err) {
+                document.getElementById('nuvem-status').innerHTML = '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+                    '<span class="estado-pill estado-pendente">' + window.LDA.UI.esc(err.message) + '</span></div>';
+                UI.showToast(err.message, 'erro');
+            }
+            estadoBotoesNuvem(false);
+        });
+
+        document.getElementById('nuvem-baixar').addEventListener('click', async () => {
+            if (!confirm('Baixar os livros da nuvem? O que estiver salvo neste navegador como "Local" (ainda não publicado) é preservado.')) return;
+            estadoBotoesNuvem(true, 'Baixando da nuvem…');
+            try {
+                const cfg = G.salvarCfg(nuvemLerFormulario());
+                if (!cfg.dono || !cfg.repositorio || !cfg.token) throw new Error('Preencha dono, repositório e token.');
+                const dados = await G.baixar(cfg);
+                const r = await API.aplicarDaNuvem(dados);
+                document.getElementById('nuvem-status').innerHTML =
+                    '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+                    '<span class="estado-pill estado-ok">restaurado: ' + r.livros + ' livro(s)</span>' +
+                    '<span class="estado-pill estado-ok">' + r.bobbies + ' Bobbie Goods</span>' +
+                    '<span class="estado-pill estado-ok">catálogo versão ' + window.LDA.UI.esc(r.versao) + '</span></div>';
+                UI.showToast('Tudo restaurado da nuvem!', 'sucesso');
+                renderBooks();
+                renderBobbies();
+            } catch (err) {
+                document.getElementById('nuvem-status').innerHTML = '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+                    '<span class="estado-pill estado-pendente">' + window.LDA.UI.esc(err.message) + '</span></div>';
+                UI.showToast(err.message, 'erro');
+            }
+            estadoBotoesNuvem(false);
+        });
+
+        document.getElementById('nuvem-backup-completo').addEventListener('click', async () => {
+            if (!confirm('Enviar o backup COMPLETO para a nuvem (contas, bibliotecas e vendas)? Fica na pasta backups/ do repositorio.')) return;
+            estadoBotoesNuvem(true, 'Montando o backup completo…');
+            try {
+                const cfg = G.salvarCfg(nuvemLerFormulario());
+                if (!cfg.dono || !cfg.repositorio || !cfg.token) throw new Error('Preencha dono, repositório e token.');
+                const backup = await API.exportarBackup();
+                const nome = 'backups/backup-completo-' + new Date().toISOString().slice(0, 10) + '.json';
+                const r = await G.enviar(cfg, [{ nome: nome, dados: JSON.stringify(backup) }], 'Backup completo (contas, bibliotecas e vendas)');
+                document.getElementById('nuvem-status').innerHTML =
+                    '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+                    '<span class="estado-pill estado-ok">backup completo enviado</span>' +
+                    '<span class="estado-pill estado-ok">' + window.LDA.UI.esc(nome) + '</span>' +
+                    '<span class="estado-pill estado-ok">' + r.arquivos + ' arquivo(s) · commit ' + window.LDA.UI.esc(r.commit) + '</span>' +
+                    '</div>';
+                UI.showToast('Backup completo (com vendas) na nuvem!', 'sucesso');
+            } catch (err) {
+                document.getElementById('nuvem-status').innerHTML = '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+                    '<span class="estado-pill estado-pendente">' + window.LDA.UI.esc(err.message) + '</span></div>';
+                UI.showToast(err.message, 'erro');
+            }
+            estadoBotoesNuvem(false);
+        });
+
+        
+
+        /* repositório fixo (config): nada para configurar aqui */
+        /* ---------- publicação ---------- */
+        async function renderPublicarStatus() {
+            const livros = await API.listBooks();
+            const bobbies = await API.listBobbies();
+            const dirty = await API.temAlteracoesLocais();
+            document.getElementById('publicar-status').innerHTML = `
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <span class="estado-pill ${dirty ? 'estado-pendente' : 'estado-ok'}">
+                        ${dirty ? 'Existem mudanças locais não publicadas' : 'Catálogo em dia com o publicado'}
+                    </span>
+                    <span class="estado-pill estado-ok">${livros.length} livro(s) no catálogo</span>
+                    <span class="estado-pill estado-ok">${bobbies.length} Bobbie Goods</span>
+                    <span class="estado-pill estado-pendente">1 pacote .zip para baixar</span>
+                </div>`;
+        }
+
+        document.getElementById('baixar-pacote').addEventListener('click', async () => {
+            const btn = document.getElementById('baixar-pacote');
+            btn.disabled = true; btn.textContent = 'Montando o pacote…';
+            try {
+                const p = await API.gerarPublicacaoJs();
+                const arquivos = [{ nome: 'catalogo-dados.js', dados: p.catalogo }];
+                for (const item of p.itens) arquivos.push({ nome: item.caminho, dados: item.conteudo });
+                arquivos.push({
+                    nome: 'LEIA-ME.txt',
+                    dados: 'LIVRINHOS DA ANDREA - PACOTE DE PUBLICACAO\n' +
+                        '================================================\n\n' +
+                        'Descompacte ESTE zip e copie os arquivos POR CIMA da pasta do site.\n\n' +
+                        'catalogo-dados.js  ->  js/catalogo-dados.js\n' +
+                        'data/livros/*.js   ->  data/livros/ (um arquivo por livro)\n' +
+                        'data/bobbies/*.js  ->  data/bobbies/ (um arquivo por Bobbie Goods)\n\n' +
+                        'Depois é só subir a pasta do site para a hospedagem (Netlify).\n' +
+                        'O site continua funcionando com duplo clique.\n',
+                });
+                const zip = window.LDA.ZIP.criarZip(arquivos);
+                baixarArquivo('pacote-publicacao.zip', new Blob([zip], { type: 'application/zip' }));
+                UI.showToast('Pacote baixado! Descompacte e copie por cima da pasta do site.', 'sucesso');
+                await publicarEnviarParaNuvem();   /* o repositório recebe tudo sozinho */
+            } catch (err) {
+                UI.showToast(err.message || 'Não foi possível gerar o pacote.', 'erro');
+            }
+            btn.disabled = false; btn.innerHTML = '<i data-icone="download"></i> Baixar pacote de publicação (.zip)';
+            hidratarIcones();
+        });
+
+        document.getElementById('baixar-catalogo-js').addEventListener('click', async () => {
+            const p = await API.gerarPublicacaoJs();
+            baixarArquivo('catalogo-dados.js', p.catalogo, 'text/javascript');
+            UI.showToast('catalogo-dados.js baixado! Copie para a pasta js/ do site.', 'sucesso');
+        });
+
+        document.getElementById('baixar-livros-js').addEventListener('click', async () => {
+            const p = await API.gerarPublicacaoJs();
+            baixarArquivo('livros.js', p.livros, 'text/javascript');
+            UI.showToast('livros.js baixado! Copie para a pasta js/ do site.', 'sucesso');
+        });
+
+        document.getElementById('baixar-bobbies-js').addEventListener('click', async () => {
+            const p = await API.gerarPublicacaoJs();
+            baixarArquivo('bobbies.js', p.bobbies, 'text/javascript');
+            UI.showToast('bobbies.js baixado! Copie para a pasta js/ do site.', 'sucesso');
+        });
+
+        /* (download .lda desativado: a publicacao usa os arquivos .js embutidos) */
+        document.getElementById('concluir-publicacao').addEventListener('click', async () => {
+            await API.concluirPublicacao();
+            UI.showToast('Publicação concluída! O catálogo local agora acompanha a versão publicada.', 'sucesso');
+            renderPublicarStatus();
+            renderBooks();
+        });
+
+        /* ---------- backup ---------- */
+        document.getElementById('exportar-backup').addEventListener('click', async () => {
+            const backup = await API.exportarBackup();
+            baixarArquivo('backup-livrinhos-da-andrea.json', JSON.stringify(backup), 'application/json');
+            UI.showToast('Backup completo baixado!', 'sucesso');
+        });
+
+        document.getElementById('importar-backup').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                const texto = await file.text();
+                const res = await API.importarBackup(JSON.parse(texto));
+                UI.showToast('Backup restaurado: ' + res.livros + ' livro(s) novo(s), ' + res.biblioteca + ' compra(s) de volta.', 'sucesso');
+                renderBooks();
+                renderPublicarStatus();
+            } catch (err) {
+                UI.showToast(err.message, 'erro');
+            }
+            e.target.value = '';
+        });
+
+        if (!jaLogado) {
+            document.getElementById('p1').focus();
+        }
+    
+})();
+</script>
+</body>
+</html>

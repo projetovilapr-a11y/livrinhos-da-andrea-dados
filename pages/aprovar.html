@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autorização de entrada — Livrinhos da Andréa</title>
+    <!-- ===== SEO ===== -->
+    <meta name="description" content="Confirmação de autorização de entrada no painel da professora.">
+    <link rel="canonical" href="https://viladossentimentos.netlify.app/pages/aprovar.html">
+    <meta name="robots" content="noindex, follow">
+    <meta property="og:site_name" content="Livrinhos da Andréa">
+    <meta property="og:title" content="Livrinhos da Andréa">
+    <meta property="og:description" content="Confirmação de autorização de entrada no painel da professora.">
+    <meta property="og:url" content="https://viladossentimentos.netlify.app/pages/aprovar.html">
+    <meta property="og:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="apple-touch-icon" href="/assets/img/favicon.png">
+    <!-- ===== /SEO ===== -->
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+    <style>
+        body { background: var(--creme-200); display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; padding:20px; }
+        .cartao { background: var(--branco); border-radius: var(--raio-lg); box-shadow: var(--sombra-lg);
+                  border: 4px solid var(--creme-300); max-width: 520px; padding: 36px 30px; text-align: center; }
+        .cartao .selo { font-size: 3rem; line-height: 1; margin-bottom: 12px; }
+        .cartao h1 { color: var(--marrom-700); margin-bottom: 12px; font-size: 1.7rem; }
+        .cartao p { color: var(--texto-suave); margin-bottom: 12px; }
+        .codigo { font-family: var(--fonte-titulo); font-size: 2.4rem; letter-spacing: .35em;
+                  color: var(--rosa-600); background: var(--creme-100); border: 2px dashed var(--marrom-300);
+                  border-radius: var(--raio-md); padding: 14px 10px; margin: 18px 0; text-indent: .35em; }
+        .negar h1 { color: var(--erro); }
+        .acoes { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top: 18px; }
+        .nota { font-size: var(--fs-sm); color: var(--texto-suave); background: var(--creme-100);
+                border-radius: var(--raio-md); padding: 12px 14px; margin-top: 16px; text-align: left; }
+    </style>
+</head>
+<body>
+    <div class="cartao" id="cartao">
+        <div class="selo">⏳</div>
+        <h1>Verificando…</h1>
+        <p>Um instante.</p>
+    </div>
+
+    <script>
+    (function () {
+        const params = new URLSearchParams(location.search);
+        const id = params.get('p') || '';
+        const acao = params.get('a') === '0' ? 0 : 1;
+        const codigo = params.get('c') || '';
+        const cartao = document.getElementById('cartao');
+
+        /* guarda a decisão para o painel mostrar neste mesmo navegador */
+        try { if (id) localStorage.setItem('lda_aprovacao_' + id, String(acao)); } catch (e) {}
+
+        if (!id || !codigo) {
+            cartao.className = 'cartao negar';
+            cartao.innerHTML =
+                '<div class="selo">⚠️</div><h1>Link incompleto</h1>' +
+                '<p>Este link não trouxe os dados do pedido. Abra o e-mail de verificação e toque no botão AUTORIZAR ou NÃO AUTORIZAR.</p>';
+            return;
+        }
+
+        if (acao === 1) {
+            cartao.innerHTML =
+                '<div class="selo">✅</div>' +
+                '<h1>Entrada autorizada</h1>' +
+                '<p>Você autorizou este pedido de entrada no painel. Agora volte para a tela do painel e digite o código abaixo:</p>' +
+                '<div class="codigo">' + codigo.replace(/[^0-9]/g, '').split('').join(' ') + '</div>' +
+                '<p>Se o painel estiver em outra aba, use este código lá. Ele vale por alguns minutos.</p>' +
+                '<div class="acoes"><a class="btn btn-primario" href="painel-professora.html">Voltar para o painel</a></div>' +
+                '<div class="nota"><strong>Não foi você?</strong> Alguém digitou a senha correta do painel. Troque a senha na aba <strong>Senhas</strong> o quanto antes.</div>';
+        } else {
+            cartao.className = 'cartao negar';
+            cartao.innerHTML =
+                '<div class="selo">❌</div>' +
+                '<h1>Entrada não autorizada</h1>' +
+                '<p>Você recusou este pedido de entrada. O painel <strong>não</strong> abre com este código.</p>' +
+                '<p>Se não foi você que recusou, alguém está tentando entrar com a senha do painel — troque a senha na aba <strong>Senhas</strong> agora.</p>' +
+                '<div class="acoes"><a class="btn btn-contorno" href="painel-professora.html">Voltar para o painel</a></div>' +
+                '<div class="nota">Pedido negado em ' + new Date().toLocaleString('pt-BR') + '.</div>';
+        }
+    })();
+    </script>
+</body>
+</html>

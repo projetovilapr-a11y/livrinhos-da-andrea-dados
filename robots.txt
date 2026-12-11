@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /pages/painel-professora.html
+
+Sitemap: https://viladossentimentos.netlify.app/sitemap.xml
