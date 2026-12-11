@@ -20,12 +20,22 @@
 var CHAVE_CFG = 'lda_nuvem_cfg';
 var API = 'https://api.github.com';
 
+/* REPOSITÓRIO FIXO (última reserva). Existe para o caso de uma aba antiga
+   (código de antes do CONFIG.NUVEM) ou config corrompido: sem dono/repositório
+   a URL do GitHub virava "/repos//" e o backup morria com erro de CORS/404.
+   Ordem de preferência: localStorage -> CONFIG.NUVEM -> este fixo. */
+var REPO_FIXO = {
+    dono: 'projetovilapr-a11y',
+    repositorio: 'livrinhos-da-andrea-dados',
+    ramo: 'main',
+};
+
 function cfgPadrao() {
     const p = (window.LDA.CONFIG && window.LDA.CONFIG.NUVEM) || {};
     return {
-        dono: p.dono || '',           /* vem do config: repositório fixo */
-        repositorio: p.repositorio || '',
-        ramo: p.ramo || 'main',
+        dono: p.dono || REPO_FIXO.dono,           /* vem do config: repositório fixo */
+        repositorio: p.repositorio || REPO_FIXO.repositorio,
+        ramo: p.ramo || REPO_FIXO.ramo,
         token: '',                      /* SÓ no navegador (localStorage) */
         pasta: p.pasta || '',
         ultimoEnvio: null,
@@ -48,13 +58,30 @@ function lerCfg() {
 }
 
 function salvarCfg(cfg) {
-    const limpo = Object.assign(cfgPadrao(), cfg || {});
+    const pad = cfgPadrao();
+    const limpo = Object.assign({}, pad, cfg || {});
+    /* NUNCA gravar dono/repositório vazios: uma aba antiga (sem CONFIG.NUVEM)
+       salvava "" e daí em diante TODO backup quebrava. Vazio = usa o fixo. */
+    limpo.dono = limpo.dono || pad.dono;
+    limpo.repositorio = limpo.repositorio || pad.repositorio;
+    limpo.ramo = limpo.ramo || pad.ramo;
     limpo.token = String(limpo.token || '').trim();
     localStorage.setItem(CHAVE_CFG, JSON.stringify(limpo));
     return limpo;
 }
 
 function apagarCfg() { localStorage.removeItem(CHAVE_CFG); }
+
+/* AUTO-CURA: abas antigas (código de antes do CONFIG.NUVEM) gravaram
+   dono:"" e repositorio:"" — com isso a URL do GitHub virava "/repos//" e
+   TODO backup falhava (erro de CORS/404 na tela). Se o que está salvo está
+   incompleto, regrava agora com o repositório fixo. */
+(function autoCurarCfg() {
+    try {
+        const salvo = JSON.parse(localStorage.getItem(CHAVE_CFG) || 'null');
+        if (salvo && (!salvo.dono || !salvo.repositorio)) salvarCfg(salvo);
+    } catch (e) { /* silencioso: diagnóstico só no log */ }
+})();
 
 function _paraBase64(bytes) {
     let bin = '';
@@ -147,12 +174,16 @@ const GitHub = {
         };
     },
 
-    /* ---------- ENVIAR (backup) ---------- */
-    /* arquivos: [{ caminho: 'data/livros/x.js', conteudo: 'texto' }] */
-    async enviar(cfgEntrada, arquivos, mensagem) {
+    /* ---------- ENVIAR (backup) ----------
+     * arquivos: [{ caminho: 'data/livros/x.js', conteudo: 'texto' }]
+     *   (aceita também {nome, dados})
+     * opcoes.remover: ['data/livros/x.js', ...] -> APAGA do repositório
+     *   (a árvore do GitHub deleta quando a entrada leva sha: null) */
+    async enviar(cfgEntrada, arquivos, mensagem, opcoes) {
         const cfg = cfgEntrada || lerCfg();
         if (!cfg.dono || !cfg.repositorio || !cfg.token) throw new Error('Preencha dono, repositório e token.');
-        if (!arquivos || !arquivos.length) throw new Error('Nada para enviar.');
+        const remover = (opcoes && opcoes.remover) || [];
+        if ((!arquivos || !arquivos.length) && !remover.length) throw new Error('Nada para enviar.');
 
         const repo = _repo(cfg);
         const ramo = cfg.ramo || 'main';
@@ -187,6 +218,16 @@ const GitHub = {
             });
         }
 
+        /* arquivos para APAGAR (backup só com a versão final) */
+        for (const caminho of remover) {
+            tree.push({
+                path: _pasta(cfg) + String(caminho).replace(/^\/+/, ''),
+                mode: '100644',
+                type: 'blob',
+                sha: null,
+            });
+        }
+
         /* 3) árvore, commit e atualização do ramo (tudo em um commit só) */
         const novaTree = await _req(cfg, repo + '/git/trees', {
             method: 'POST', body: { base_tree: treeBase, tree },
@@ -205,6 +246,28 @@ const GitHub = {
 
         const novo = salvarCfg(Object.assign({}, cfg, { ultimoEnvio: new Date().toISOString() }));
         return { arquivos: arquivos.length, commit: novoCommit.sha.slice(0, 7), quando: novo.ultimoEnvio };
+    },
+
+    /* lista o que existe numa pasta do repositório (nomes simples) */
+    async listar(cfgEntrada, pastaRel) {
+        const cfg = cfgEntrada || lerCfg();
+        const caminho = (_pasta(cfg) + String(pastaRel || '').replace(/^\/+|\/+$/g, '')).replace(/^\/+|\/+$/g, '');
+        const lista = await _req(cfg, _repo(cfg) + '/contents/' + encodeURIComponent(caminho) + '?ref=' + encodeURIComponent(cfg.ramo || 'main'), null, 'a pasta ' + (pastaRel || 'raiz'));
+        if (!Array.isArray(lista)) return [];
+        return lista.filter((f) => f.type === 'file').map((f) => f.name);
+    },
+
+    /* Mantém só a versão FINAL numa pasta: apaga tudo que não estiver em
+       `manter` (nomes simples). Usado no backup completo (backups/) para o
+       histórico antigo não pesar no repositório. */
+    async limparPasta(cfgEntrada, pastaRel, manter) {
+        const cfg = cfgEntrada || lerCfg();
+        const nomes = await this.listar(cfg, pastaRel);
+        const conjunto = new Set((manter || []).map(String));
+        const obsoletos = nomes.filter((n) => !conjunto.has(n)).map((n) => String(pastaRel || '').replace(/^\/+|\/+$/g, '') + (String(pastaRel || '') ? '/' : '') + n);
+        if (!obsoletos.length) return { apagados: [], restantes: nomes.length };
+        await this.enviar(cfg, [], 'Limpeza: removendo ' + obsoletos.length + ' arquivo(s) antigo(s) de ' + (pastaRel || 'raiz') + ' — ' + new Date().toLocaleString('pt-BR'), { remover: obsoletos });
+        return { apagados: obsoletos, restantes: nomes.length - obsoletos.length };
     },
 
     /* ---------- BAIXAR (restaurar) ---------- */

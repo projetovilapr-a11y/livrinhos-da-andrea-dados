@@ -306,6 +306,11 @@ footer {
   border-top: 4px solid var(--rosa-600);
 }
 
+/* CONTRASTE no rodapé escuro (medido sobre #0E3746: AA 4.5:1) */
+footer .text-suave { color: #B8C9D2; }
+footer h4 { color: #9FD0DD; }
+footer .logo .livrinhos { color: #9FD0DD; }
+
 .footer-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -400,6 +405,7 @@ footer {
   display: flex;
   align-items: center;
   gap: var(--e2);
+  margin: 0; /* agora é h2: sem o espaço padrão do navegador */
   padding: 8px 20px;
   border-radius: var(--raio-pill);
   font-family: var(--fonte-titulo);

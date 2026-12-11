@@ -1,4 +1,7 @@
 (function () {
+
+function rascunhosSeguro(v) { return Array.isArray(v) ? v : []; }
+
 'use strict';
 
 
@@ -380,6 +383,36 @@ const API = {
         return v === 1 || v === '1' || v === true;
     },
 
+    /* ------- RASCUNHOS (mudanças pra confirmar ou voltar) ------- */
+    async listarRascunhos() {
+        const r = await KV.get('rascunhos');
+        const lista = Array.isArray(r) ? r : [];
+        return lista.filter(Boolean);
+    },
+
+    async proporMudanca(meta) {
+        const rascunhos = await this.listarRascunhos();
+        const outros = rascunhos.filter(x => String(x.id) !== String(meta.id || ''));
+        outros.push(Object.assign({ propostoEm: new Date().toISOString() }, meta));
+        await KV.set('rascunhos', outros);
+        return outros.length;
+    },
+
+    async confirmarRascunho(id) {
+        const rascunhos = await this.listarRascunhos();
+        const alvo = rascunhos.find(x => String(x.id) === String(id));
+        if (!alvo) throw new Error('Mudança não encontrada (talvez já confirmada).');
+        await this.salvarMetadados(alvo);
+        await KV.set('rascunhos', rascunhos.filter(x => String(x.id) !== String(id)));
+        return alvo;
+    },
+
+    async voltarRascunho(id) {
+        const rascunhos = await this.listarRascunhos();
+        await KV.set('rascunhos', rascuncosSeguro(rascunhos).filter(x => String(x.id) !== String(id)));
+        return true;
+    },
+
     async listBooks(filters = {}) {
         let books = await DB.todosLivros();
         books = books.filter(Boolean);
@@ -614,7 +647,7 @@ const API = {
             versao,
             catalogo: cabecalho + 'window.LDA_CATALOGO = ' + JSON.stringify({
                 versao: versao, atualizadoEm: new Date().toISOString(), livros: catLivros, bobbies: catBobbies,
-            }, null, 1) + ';\n',
+            }) + ';\n',
             livros: cabecalho + 'window.LDA_LIVROS = ' + JSON.stringify(mapaLivros) + ';\n',
             bobbies: cabecalho + 'window.LDA_BOBBIES = ' + JSON.stringify(mapaBobbies) + ';\n',
             itens: itens,

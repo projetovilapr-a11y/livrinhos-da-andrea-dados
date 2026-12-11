@@ -376,7 +376,8 @@
                         <li><strong>pacote-publicacao.zip</strong> → descompacte e copie o conteúdo <em>por cima</em> da pasta do site</li>
                         <li>ele já vem no formato leve: <code>js/catalogo-dados.js</code> + <code>data/livros/</code> + <code>data/bobbies/</code></li>
                     </ul>
-                    <div id="publicar-status" style="margin-bottom:16px;"></div>
+                    <div id="rascunhos-barra" style="display:none; margin-bottom:16px;"></div>
+                <div id="publicar-status" style="margin-bottom:16px;"></div>
                     <div style="display:flex; gap:10px; flex-wrap:wrap;">
                         <button id="baixar-pacote" class="btn btn-primario"><i data-icone="download"></i> Baixar pacote de publicação (.zip)</button>
                         <button id="baixar-catalogo-js" class="btn btn-secundario"><i data-icone="download"></i> Baixar catalogo-dados.js</button>
@@ -770,6 +771,7 @@
             document.getElementById(id).addEventListener('click', () => mostrarAba(nome)));
 
         document.getElementById('nav-trancar').addEventListener('click', () => {
+            if (!confirm('Fechar o painel agora? Você pode entrar de novo quando quiser (é só fazer o login de novo).')) return;
             API.logoutAdmin();
             location.reload();
         });
@@ -1455,8 +1457,16 @@
             const pub = await API.gerarPublicacaoJs();
             pacote.push({ caminho: 'js/catalogo-dados.js', conteudo: pub.catalogo });
             for (const item of pub.itens) pacote.push({ caminho: item.caminho, conteudo: item.conteudo });
+            const meusSite = new Set(pub.itens.map(i => i.caminho));
+            const removerSite = [];
+            for (const pasta of ['data/livros', 'data/bobbies']) {
+                try {
+                    const la = await G.listar(cfg, pasta);
+                    for (const n of la) { const c = pasta + '/' + n; if (!meusSite.has(c)) removerSite.push(c); }
+                } catch (e) { /* pasta pode não existir ainda */ }
+            }
             if (!pacote.length) throw new Error('Nenhum arquivo para enviar.');
-            const r = await G.enviar(cfg, pacote, mensagem || 'Backup completo do site — ' + new Date().toLocaleString('pt-BR'));
+            const r = await G.enviar(cfg, pacote, mensagem || 'Backup completo do site — ' + new Date().toLocaleString('pt-BR'), { remover: removerSite });
             return { arquivos: r.arquivos, commit: r.commit, falhas };
         }
 
@@ -1470,7 +1480,15 @@
                 const pub = await API.gerarPublicacaoJs();
                 const pacote = [{ nome: 'js/catalogo-dados.js', dados: pub.catalogo }];
                 for (const item of pub.itens) pacote.push({ nome: item.caminho, dados: item.conteudo });
-                const r = await G.enviar(cfg, pacote, 'Publicação do painel — ' + new Date().toLocaleString('pt-BR'));
+                /* só a versão FINAL na nuvem: apaga livros/atividades que não
+                   existem mais aqui (remoção também publica de verdade) */
+                const meusNuvem = new Set(pub.itens.map(i => i.caminho));
+                const removerNuvem = [];
+                for (const pasta of ['data/livros', 'data/bobbies']) {
+                    const la = await G.listar(cfg, pasta);
+                    for (const n of la) { const c = pasta + '/' + n; if (!meusNuvem.has(c)) removerNuvem.push(c); }
+                }
+                const r = await G.enviar(cfg, pacote, 'Publicação do painel — ' + new Date().toLocaleString('pt-BR'), { remover: removerNuvem });
                 UI.showToast('Publicado! Backup no GitHub atualizado (' + r.arquivos + ' arquivos, commit ' + r.commit + ').', 'sucesso');
             } catch (e) {
                 UI.showToast('Publicado, mas o backup no GitHub falhou: ' + e.message, 'aviso');
@@ -1548,8 +1566,13 @@
                 const cfg = G.salvarCfg(nuvemLerFormulario());
                 if (!cfg.dono || !cfg.repositorio || !cfg.token) throw new Error('Preencha dono, repositório e token.');
                 const backup = await API.exportarBackup();
-                const nome = 'backups/backup-completo-' + new Date().toISOString().slice(0, 10) + '.json';
-                const r = await G.enviar(cfg, [{ nome: nome, dados: JSON.stringify(backup) }], 'Backup completo (contas, bibliotecas e vendas)');
+                const nome = 'backups/backup-completo.json';   /* sempre o MESMO nome: só a versão final */
+                const r = await G.enviar(cfg, [{ nome: nome, dados: JSON.stringify(backup) }], 'Backup completo (contas, bibliotecas e vendas) — ' + new Date().toLocaleString('pt-BR'));
+                /* apaga os backups com data das versões antigas (não pesar à toa) */
+                try {
+                    const lim = await G.limparPasta(cfg, 'backups', ['backup-completo.json']);
+                    if (lim.apagados.length) UI.showToast(lim.apagados.length + ' backup(s) antigo(s) apagado(s) da nuvem.', 'aviso');
+                } catch (eLim) { /* limpeza falhou não derruba o backup */ }
                 document.getElementById('nuvem-status').innerHTML =
                     '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
                     '<span class="estado-pill estado-ok">backup completo enviado</span>' +
@@ -1569,6 +1592,35 @@
 
         /* repositório fixo (config): nada para configurar aqui */
         /* ---------- publicação ---------- */
+
+        /* ---------- MUDANÇAS PENDENTES (confirmar ou voltar) ---------- */
+        async function renderRascunhos() {
+            const barra = document.getElementById('rascunhos-barra');
+            if (!barra) return;
+            const rascunhos = await API.listarRascunhos();
+            if (!rascunhos.length) { barra.style.display = 'none'; barra.innerHTML = ''; return; }
+            barra.style.display = 'block';
+            barra.innerHTML = '<div class="admin-card" style="border-color:var(--amarelo-500);">' +
+                '<strong>⚠️ ' + rascunhos.length + ' mudança(s) esperando confirmação</strong>' +
+                '<p class="small-note" style="margin:6px 0 12px">Nada disso vale para os visitantes até você confirmar. Confirme ou volte atrás antes de publicar.</p>' +
+                rascunhos.map(r => '<div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:10px 0; border-top:1px dashed var(--linha)">' +
+                    '<span style="flex:1; min-width:220px"><strong>' + window.LDA.UI.esc(r.title || '(sem título)') + '</strong> <span class="small-note">· R$ ' + window.LDA.UI.esc(String(r.price)) + '</span></span>' +
+                    '<button class="btn btn-primario" data-confirmar="' + window.LDA.UI.esc(String(r.id || '')) + '">Confirmar mudança</button>' +
+                    '<button class="btn btn-contorno" data-voltar="' + window.LDA.UI.esc(String(r.id || '')) + '">Voltar atrás</button>' +
+                    '</div>').join('') +
+                '</div>';
+            barra.querySelectorAll('[data-confirmar]').forEach(b => b.addEventListener('click', async () => {
+                b.disabled = true; b.textContent = 'Confirmando…';
+                try { await API.confirmarRascunho(b.getAttribute('data-confirmar')); UI.showToast('Mudança confirmada!', 'sucesso'); }
+                catch (e) { UI.showToast(e.message, 'erro'); }
+                await renderRascunhos(); await renderBooks(); await renderPublicarStatus();
+            }));
+            barra.querySelectorAll('[data-voltar]').forEach(b => b.addEventListener('click', async () => {
+                await API.voltarRascunho(b.getAttribute('data-voltar'));
+                UI.showToast('Mudança desfeita.', 'aviso');
+                await renderRascunhos();
+            }));
+        }
         async function renderPublicarStatus() {
             const livros = await API.listBooks();
             const bobbies = await API.listBobbies();
@@ -1605,7 +1657,12 @@
                 const zip = window.LDA.ZIP.criarZip(arquivos);
                 baixarArquivo('pacote-publicacao.zip', new Blob([zip], { type: 'application/zip' }));
                 UI.showToast('Pacote baixado! Descompacte e copie por cima da pasta do site.', 'sucesso');
-                await publicarEnviarParaNuvem();   /* o repositório recebe tudo sozinho */
+                /* publicar na nuvem atualiza o site para todo mundo: confirma antes */
+                if (confirm('Publicar agora no site? (confirmação FINAL)\n\nO catálogo e os arquivos de livro serão enviados e TODOS que acessarem verão a atualização (leva 1-2 minutos). Confirma?')) {
+                    await publicarEnviarParaNuvem();
+                } else {
+                    UI.showToast('Pacote baixado, mas NADA foi publicado. Use "Concluir publicação" quando quiser publicar.', 'aviso');
+                }
             } catch (err) {
                 UI.showToast(err.message || 'Não foi possível gerar o pacote.', 'erro');
             }
@@ -1632,11 +1689,43 @@
         });
 
         /* (download .lda desativado: a publicacao usa os arquivos .js embutidos) */
-        document.getElementById('concluir-publicacao').addEventListener('click', async () => {
+        /* PUBLICAR DE VERDADE: confirmação FINAL mostrando exatamente o que
+           muda, empurra catálogo + livros/atividades para a nuvem (a hospedagem
+           refaz o site sozinha — todos os visitantes veem), apaga o que foi
+           removido e só então marca como publicado. */
+        async function publicarDeVerdade() {
+            const cfg = G.lerCfg();
+            if (!cfg.token || !G.configurado()) throw new Error('A nuvem não está configurada (falta o token). Abra a aba Nuvem (GitHub), cole o token e toque em "Testar conexão".');
+            const pub = await API.gerarPublicacaoJs();
+            const meusPub = new Set(pub.itens.map(i => i.caminho));
+            const removerPub = [];
+            for (const pasta of ['data/livros', 'data/bobbies']) {
+                const la = await G.listar(cfg, pasta);
+                for (const n of la) { const c = pasta + '/' + n; if (!meusPub.has(c)) removerPub.push(c); }
+            }
+            const resumo =
+                'PUBLICAR AGORA? (confirmação final)\n\n' +
+                '• ' + pub.itens.length + ' arquivo(s) de livro/atividade serão atualizados (catálogo versão ' + pub.versao + ')\n' +
+                (removerPub.length
+                    ? '• ' + removerPub.length + ' arquivo(s) serão REMOVIDOS do site: ' + removerPub.join(', ') + '\n'
+                    : '• nenhuma remoção\n') +
+                '\nAo confirmar, o site é refeito pela hospedagem e TODOS que acessarem verão a mudança (leva 1 ou 2 minutos).';
+            if (!confirm(resumo)) return;
+            estadoBotoesNuvem(true, 'Publicando no site…');
+            const pacote = [{ nome: 'js/catalogo-dados.js', dados: pub.catalogo }];
+            for (const item of pub.itens) pacote.push({ nome: item.caminho, dados: item.conteudo });
+            const r = await G.enviar(cfg, pacote, 'Publicação do painel — ' + new Date().toLocaleString('pt-BR'), { remover: removerPub });
             await API.concluirPublicacao();
-            UI.showToast('Publicação concluída! O catálogo local agora acompanha a versão publicada.', 'sucesso');
+            UI.showToast('PUBLICADO! (' + r.arquivos + ' arquivo(s), commit ' + r.commit + ') O site está sendo atualizado para todos — espere 1-2 minutos e confira.', 'sucesso');
             renderPublicarStatus();
             renderBooks();
+        }
+        document.getElementById('concluir-publicacao').addEventListener('click', async () => {
+            const btn = document.getElementById('concluir-publicacao');
+            btn.disabled = true; btn.textContent = 'Publicando…';
+            try { await publicarDeVerdade(); }
+            catch (err) { UI.showToast(err.message || 'Não foi possível publicar.', 'erro'); }
+            finally { btn.disabled = false; btn.innerHTML = '<i data-icone="check"></i> Concluir publicacao'; hidratarIcones(); estadoBotoesNuvem(false); }
         });
 
         /* ---------- backup ---------- */
