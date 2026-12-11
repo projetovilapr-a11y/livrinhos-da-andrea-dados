@@ -878,7 +878,7 @@ const API = {
             '<style>',
             'body{font-family:Arial,Helvetica,sans-serif;background:#FDF6EC;margin:0;padding:24px;color:#3E2A1E}',
             '.folha{max-width:640px;margin:0 auto;background:#fff;border:4px solid #F3E1CB;border-radius:22px;padding:28px;position:relative;overflow:hidden}',
-            '.mascote{position:absolute;right:-14px;bottom:-10px;width:150px;opacity:.95}',
+            '.mascote{width:132px;height:auto;flex:0 0 132px;margin-left:16px}',
             'h1{font-size:20px;margin:0 0 4px;color:#125368}',
             '.sub{color:#8a6f5a;font-size:13px;margin-bottom:18px}',
             '.linha{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed #EAD9C4;font-size:14px}',
@@ -886,7 +886,8 @@ const API = {
             '.valor{font-size:26px;font-weight:bold;color:#C24E19;margin:16px 0 4px}',
             '.selo{display:inline-block;background:#E8F5E9;color:#1B7A33;border-radius:999px;padding:5px 14px;font-size:12px;font-weight:bold;margin-top:14px}',
             '.codigo{font-family:monospace;background:#F7EFE3;border-radius:8px;padding:6px 10px;font-size:13px;display:inline-block;margin-top:10px}',
-            '.rodape{margin-top:20px;font-size:11px;color:#9b8574}',
+            '.rodape-flex{display:flex;align-items:flex-end;gap:16px;margin-top:20px}',
+            '.rodape{font-size:11px;color:#9b8574;flex:1}',
             '@media print{body{background:#fff}.folha{border-color:#ddd}}',
             '</style></head><body><div class="folha">',
             '<img class="mascote" src="../assets/img/esquilo.webp" alt="Mascote Tico" onerror="this.style.display=\'none\'">',
@@ -901,7 +902,7 @@ const API = {
             '<div class="valor">' + valor + '</div>',
             '<div class="selo">PAGAMENTO CONFIRMADO</div><br>',
             '<div class="codigo">' + esc(d.codigo) + '</div>',
-            '<div class="rodape">Este comprovante fica salvo na sua biblioteca (aba Comprovantes) e pode ser baixado de qualquer dispositivo com o mesmo login.<br>Livrinhos da Andréia — todos os sentimentos têm um lugar.</div>',
+            '<div class="rodape-flex"><div class="rodape">Este comprovante fica salvo na sua biblioteca (aba Comprovantes) e pode ser baixado de qualquer dispositivo com o mesmo login.<br>Livrinhos da Andréia — todos os sentimentos têm um lugar.</div><img class="mascote" src="../assets/img/esquilo.webp" alt="Mascote Tico" onerror="this.style.display=\'none\'"></div>',
             '</div></body></html>',
         ].join('\n');
     },
@@ -935,6 +936,158 @@ const API = {
         return lista.sort((a, b) => new Date(b.date) - new Date(a.date));
     },
 
+
+    /* ---------------- COMPROVANTE EM IMAGEM (PNG) ---------------- */
+    _cnvRound(x, X, Y, W, H, R) {
+        X.beginPath();
+        X.moveTo(x + R, Y);
+        X.arcTo(X + W, Y, X + W, Y + H, R);
+        X.arcTo(X + W, Y + H, X, Y + H, R);
+        X.arcTo(X, Y + H, X, Y, R);
+        X.arcTo(X, Y, X + W, Y, R);
+        X.closePath();
+    },
+
+    _cnvWrap(X, texto, maxLargura) {
+        const palavras = String(texto).split(' ');
+        const linhas = [];
+        let atual = '';
+        for (const p of palavras) {
+            const teste = atual ? atual + ' ' + p : p;
+            if (X.measureText(teste).width > maxLargura && atual) { linhas.push(atual); atual = p; }
+            else atual = teste;
+        }
+        if (atual) linhas.push(atual);
+        return linhas;
+    },
+
+    async comprovantePNG(dados) {
+        const d = dados || {};
+        const quando = d.date ? new Date(d.date) : new Date();
+        const valor = (d.price === 0 || d.price == null) ? 'Grátis (modo de testes)' : 'R$ ' + Number(d.price).toFixed(2).replace('.', ',');
+        const mascote = await new Promise(res => {
+            const img = new Image();
+            img.onload = () => res(img);
+            img.onerror = () => res(null);
+            img.src = '../assets/img/esquilo.webp';
+        });
+
+        const W = 780, H = 640;
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const X = c.getContext('2d');
+
+        /* fundo */
+        X.fillStyle = '#FDF6EC';
+        X.fillRect(0, 0, W, H);
+
+        /* cartão */
+        const pad = 26;
+        X.fillStyle = '#ffffff';
+        X.strokeStyle = '#F3E1CB';
+        X.lineWidth = 4;
+        this._cnvRound(26, X, pad, W - pad * 2, H - pad * 2, 22);
+        X.fill(); X.stroke();
+
+        const L = pad + 34;                       /* margem esquerda do conteúdo */
+        const R = W - pad - 34;                   /* margem direita */
+        let y = pad + 52;
+
+        /* título */
+        X.fillStyle = '#125368';
+        X.font = 'bold 21px Arial, Helvetica, sans-serif';
+        X.textAlign = 'left';
+        X.fillText('Comprovante de compra', L, y);
+        y += 22;
+        X.fillStyle = '#8a6f5a';
+        X.font = '12px Arial, Helvetica, sans-serif';
+        X.fillText('Livrinhos da Andréia - Vila dos Sentimentos', L, y);
+        y += 24;
+
+        /* linhas de dados */
+        const linhas = [
+            ['Livro', String(d.titulo || '')],
+            ['Comprador', String(d.nome || '')],
+            ['CPF', String(d.cpfFormatado || 'não informado')],
+            ['E-mail', String(d.email || '')],
+            ['Data', quando.toLocaleString('pt-BR')],
+            ['Forma', String(d.forma || 'Cartão (simulado)')],
+        ];
+        X.font = '13px Arial, Helvetica, sans-serif';
+        for (const [rotulo, valorLinha] of linhas) {
+            X.fillStyle = '#3E2A1E';
+            X.textAlign = 'left';
+            X.fillText(rotulo, L, y);
+            X.fillStyle = '#125368';
+            X.font = 'bold 13px Arial, Helvetica, sans-serif';
+            const disponivel = R - L - 110;
+            const txt = valorLinha.length > 60 ? valorLinha.slice(0, 58) + '…' : valorLinha;
+            X.fillText(txt, L + 210, y);
+            X.font = '13px Arial, Helvetica, sans-serif';
+            y += 6;
+            X.strokeStyle = '#EAD9C4';
+            X.lineWidth = 1;
+            X.beginPath(); X.moveTo(L, y); X.lineTo(R, y); X.stroke();
+            y += 26;
+        }
+
+        /* valor */
+        X.fillStyle = '#C24E19';
+        X.font = 'bold 30px Arial, Helvetica, sans-serif';
+        X.textAlign = 'left';
+        X.fillText(valor, L, y + 4);
+        y += 44;
+
+        /* selo */
+        const seloTxt = 'PAGAMENTO CONFIRMADO';
+        X.font = 'bold 11px Arial, Helvetica, sans-serif';
+        const largSelo = X.measureText(seloTxt).width + 28;
+        X.fillStyle = '#E8F5E9';
+        this._cnvRound(12, X, L, y - 16, largSelo, 26, '#1B7A33');
+        X.fill();
+        X.strokeStyle = '#BFE3C6'; X.lineWidth = 1; X.stroke();
+        X.fillStyle = '#1B7A33';
+        X.fillText(seloTxt, L + 14, y - 4);
+
+        /* código */
+        X.fillStyle = '#F7EFE3';
+        const cod = String(d.codigo || '');
+        X.font = '12px monospace';
+        const largCod = X.measureText(cod).width + 20;
+        this._cnvRound(8, X, R - largCod, y - 16, largCod, 26, '#E3D3BC');
+        X.fill();
+        X.fillStyle = '#6b584a';
+        X.fillText(cod, R - largCod + 10, y - 4);
+        y += 40;
+
+        /* rodapé: texto à esquerda, mascote à direita (NUNCA sobreposto) */
+        const textoRodape = 'Este comprovante fica salvo na sua biblioteca e pode ser baixado de qualquer dispositivo com o mesmo login. Livrinhos da Andréia - todos os sentimentos têm um lugar.';
+        X.font = '11px Arial, Helvetica, sans-serif';
+        X.fillStyle = '#9b8574';
+        X.textAlign = 'left';
+        const linhasRodape = this._cnvWrap(X, textoRodape, W - pad * 2 - 34 - 150);
+        let yr = H - pad - 30 - (linhasRodape.length - 1) * 15;
+        for (const l of linhasRodape) { X.fillText(l, L, yr); yr += 15; }
+
+        /* mascote */
+        if (mascote) {
+            const mh = 118;
+            const mw = mh * (mascote.width / mascote.height || 1);
+            X.drawImage(mascote, R - mw, H - pad - mh - 14, mw, mh);
+        }
+
+        return c.toDataURL('image/png');
+    },
+
+    baixarComprovanteImagem(dados) {
+        const nome = 'comprovante-' + String(dados.titulo || 'livro').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.png';
+        const a = document.createElement('a');
+        a.href = dados.png;
+        a.download = nome;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    },
     /* baixa o comprovante (HTML) de uma compra */
     baixarComprovante(dados) {
         const nome = 'comprovante-' + String(dados.titulo || 'livro').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.html';

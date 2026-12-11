@@ -108,12 +108,24 @@
                     '<div><strong>' + UI.esc(c.titulo) + '</strong>' +
                     '<div class="small-note">' + valor + ' · ' + UI.esc(quando) + ' · ' + UI.esc(c.codigo) + '</div></div>' +
                     '<div style="display:flex; gap:8px;"><button class="btn btn-secundario" data-ver="' + c.id + '">Ver</button>' +
-                    '<button class="btn btn-primario" data-baixar="' + c.id + '">Baixar</button></div>' +
+                    '<button class="btn btn-primario" data-baixar="' + c.id + '">Baixar</button>' +
+                    '<button class="btn btn-contorno" data-img="' + c.id + '">Imagem</button></div>' +
                     '</div>';
             }).join('');
             lista.querySelectorAll('[data-baixar]').forEach(b => b.addEventListener('click', () => {
                 const c = itens.find(x => x.id === b.getAttribute('data-baixar'));
                 if (c) API.baixarComprovante(c);
+            }));
+            lista.querySelectorAll('[data-img]').forEach(b => b.addEventListener('click', async () => {
+                const c = itens.find(x => x.id === b.getAttribute('data-img'));
+                if (!c) return;
+                b.disabled = true; b.innerText = 'Gerando…';
+                try {
+                    const png = await API.comprovantePNG(c);
+                    API.baixarComprovanteImagem(Object.assign({}, c, { png }));
+                    UI.showToast('Imagem do comprovante baixada!', 'sucesso');
+                } catch (e) { UI.showToast('Não foi possível gerar a imagem: ' + e.message, 'erro'); }
+                b.disabled = false; b.innerText = 'Imagem';
             }));
             lista.querySelectorAll('[data-ver]').forEach(b => b.addEventListener('click', () => {
                 const c = itens.find(x => x.id === b.getAttribute('data-ver'));
