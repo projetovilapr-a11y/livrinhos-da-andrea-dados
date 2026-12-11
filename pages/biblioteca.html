@@ -68,6 +68,12 @@
                 <div class="card-livro esqueleto-card"><div class="esqueleto esqueleto-capa"></div><div class="esqueleto esqueleto-linha caixa"></div><div class="esqueleto esqueleto-linha"></div></div>
                 <div class="card-livro esqueleto-card"><div class="esqueleto esqueleto-capa"></div><div class="esqueleto esqueleto-linha caixa"></div><div class="esqueleto esqueleto-linha"></div></div>
                 <div class="card-livro esqueleto-card"><div class="esqueleto esqueleto-capa"></div><div class="esqueleto esqueleto-linha caixa"></div><div class="esqueleto esqueleto-linha"></div></div></div>
+
+        <section id="comprovantes-secao" style="margin-top:48px; display:none;">
+            <h2 class="shelf-title" style="font-size:1.4rem;"><span class="wood-plaque">Meus Comprovantes</span></h2>
+            <p class="text-suave" style="margin-bottom:16px;">Os comprovantes das suas compras. Da para baixar de novo quando quiser.</p>
+            <div id="comprovantes-lista" style="display:grid; gap:12px;"></div>
+        </section>
     </main>
 
     <script>
@@ -85,6 +91,37 @@
         UI.aplicarEstadoHeader();
         await API.init();
 
+
+        /* ---------- COMPROVANTES ---------- */
+        async function renderComprovantes() {
+            const secao = document.getElementById('comprovantes-secao');
+            const lista = document.getElementById('comprovantes-lista');
+            if (!secao || !lista) return;
+            let itens = [];
+            try { itens = await API.meusComprovantes(); } catch (e) { itens = []; }
+            if (!itens.length) { secao.style.display = 'none'; return; }
+            secao.style.display = 'block';
+            lista.innerHTML = itens.map(c => {
+                const quando = c.date ? new Date(c.date).toLocaleString('pt-BR') : '';
+                const valor = (c.price === 0 || c.price == null) ? 'Gratis (teste)' : 'R$ ' + Number(c.price).toFixed(2).replace('.', ',');
+                return '<div class="admin-card" style="display:flex; justify-content:space-between; gap:16px; align-items:center; flex-wrap:wrap; margin:0;">' +
+                    '<div><strong>' + UI.esc(c.titulo) + '</strong>' +
+                    '<div class="small-note">' + valor + ' · ' + UI.esc(quando) + ' · ' + UI.esc(c.codigo) + '</div></div>' +
+                    '<div style="display:flex; gap:8px;"><button class="btn btn-secundario" data-ver="' + c.id + '">Ver</button>' +
+                    '<button class="btn btn-primario" data-baixar="' + c.id + '">Baixar</button></div>' +
+                    '</div>';
+            }).join('');
+            lista.querySelectorAll('[data-baixar]').forEach(b => b.addEventListener('click', () => {
+                const c = itens.find(x => x.id === b.getAttribute('data-baixar'));
+                if (c) API.baixarComprovante(c);
+            }));
+            lista.querySelectorAll('[data-ver]').forEach(b => b.addEventListener('click', () => {
+                const c = itens.find(x => x.id === b.getAttribute('data-ver'));
+                if (!c) return;
+                const w = window.open('', '_blank');
+                if (w) { w.document.write(c.html); w.document.close(); }
+            }));
+        }
         const user = API.getCurrentUser();
         const modoTeste = API.modoTesteAtivo();
 
@@ -144,6 +181,8 @@
             `).join('');
             hidratarIcones();
         }
+
+        renderComprovantes();
     
 })();
 </script>

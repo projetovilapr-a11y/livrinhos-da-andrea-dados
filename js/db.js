@@ -13,9 +13,9 @@
  */
 
 const NOME_BANCO = 'lda-db';
-const VERSAO_BANCO = 2;
+const VERSAO_BANCO = 3;   /* v3: comprovantes de compra */
 
-const STORES = ['kv', 'livros', 'conteudos', 'usuarios', 'biblioteca', 'vendas', 'bobbies'];
+const STORES = ['kv', 'livros', 'conteudos', 'usuarios', 'biblioteca', 'vendas', 'bobbies', 'comprovantes'];
 
 let _dbPromise = null;
 
@@ -44,6 +44,10 @@ function _abrirBanco() {
             }
             if (!db.objectStoreNames.contains('bobbies')) {
                 db.createObjectStore('bobbies', { keyPath: 'slug' });
+            }
+            if (!db.objectStoreNames.contains('comprovantes')) {
+                const st = db.createObjectStore('comprovantes', { keyPath: 'id' });
+                st.createIndex('userId', 'userId');
             }
         };
         req.onsuccess = () => resolve(req.result);
@@ -142,6 +146,15 @@ const DB = {
 
     // vendas
     async todasVendas() { return _todos('vendas'); },
+
+    /* comprovantes de compra (baixaveis) */
+    async salvarComprovante(c) { return _put('comprovantes', c); },
+    async todosComprovantes() { return _todos('comprovantes'); },
+    async comprovantesDoUsuario(userId) {
+        const todos = await _todos('comprovantes');
+        return todos.filter(c => !userId || String(c.userId) === String(userId));
+    },
+    async removerComprovante(id) { return _del('comprovantes', id); },
     async salvarVenda(venda) { return _put('vendas', venda); },
     async limparVendas() { return _limpar('vendas'); },
 

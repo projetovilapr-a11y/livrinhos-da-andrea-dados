@@ -832,19 +832,121 @@ const API = {
         const userId = teste ? USER_TESTE : user.id;
         const itens = await DB.bibliotecaDoUsuario(userId);
         if (itens.find(i => String(i.bookId) === sid)) {
-            return { success: true, jaPossuia: true, message: 'Você já possui este livro!' };
+            /* já tem o livro: garante que exista um comprovante (sem duplicar) */
+            let comprovante = null;
+            try {
+                const meus = await DB.comprovantesDoUsuario(userId);
+                const existente = meus.find(c => String(c.bookId) === sid);
+                if (existente) comprovante = existente;
+                else {
+                    const venda = {
+                        bookId: sid, userId, email: teste ? 'modo-teste' : user.email,
+                        titulo: livro.title, price: teste ? 0 : livro.price,
+                        date: new Date().toISOString(), test: teste,
+                    };
+                    await DB.salvarVenda(venda);
+                    comprovante = await this.gerarComprovante(venda);
+                }
+            } catch (e) { /* silencioso: o comprovante é bônus */ }
+            return { success: true, jaPossuia: true, message: 'Você já possui este livro!', comprovante };
         }
 
         await DB.salvarItemBiblioteca({ userId, bookId: sid, date: new Date().toISOString(), test: teste });
-        await DB.salvarVenda({
+        const venda = {
             bookId: sid, userId, email: teste ? 'modo-teste' : user.email,
             titulo: livro.title, price: teste ? 0 : livro.price,
             date: new Date().toISOString(), test: teste,
-        });
-        return { success: true, test: teste };
+        };
+        await DB.salvarVenda(venda);
+        const comprovante = await this.gerarComprovante(venda);
+        return { success: true, test: teste, comprovante };
     },
 
     async getSales() { return DB.todasVendas(); },
+
+    /* ---------------- COMPROVANTES DE COMPRA ---------------- */
+    /* monta o HTML do comprovante (mascote no canto, dados da compra) */
+    comprovanteHTML(dados) {
+        const d = dados || {};
+        const quando = d.date ? new Date(d.date) : new Date();
+        const valor = (d.price === 0 || d.price == null) ? 'Grátis (modo de testes)' : 'R$ ' + Number(d.price).toFixed(2).replace('.', ',');
+        const AMP = '&' + 'amp;', LT = '&' + 'lt;', GT = '&' + 'gt;', QUOT = '&' + 'quot;', APOS = '&' + 'apos;';
+        const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => (c === '&' ? AMP : c === '<' ? LT : c === '>' ? GT : c === '"' ? QUOT : APOS));
+        return [
+            '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">',
+            '<title>Comprovante de compra — Livrinhos da Andréia</title>',
+            '<style>',
+            'body{font-family:Arial,Helvetica,sans-serif;background:#FDF6EC;margin:0;padding:24px;color:#3E2A1E}',
+            '.folha{max-width:640px;margin:0 auto;background:#fff;border:4px solid #F3E1CB;border-radius:22px;padding:28px;position:relative;overflow:hidden}',
+            '.mascote{position:absolute;right:-14px;bottom:-10px;width:150px;opacity:.95}',
+            'h1{font-size:20px;margin:0 0 4px;color:#125368}',
+            '.sub{color:#8a6f5a;font-size:13px;margin-bottom:18px}',
+            '.linha{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed #EAD9C4;font-size:14px}',
+            '.linha b{color:#125368}',
+            '.valor{font-size:26px;font-weight:bold;color:#C24E19;margin:16px 0 4px}',
+            '.selo{display:inline-block;background:#E8F5E9;color:#1B7A33;border-radius:999px;padding:5px 14px;font-size:12px;font-weight:bold;margin-top:14px}',
+            '.codigo{font-family:monospace;background:#F7EFE3;border-radius:8px;padding:6px 10px;font-size:13px;display:inline-block;margin-top:10px}',
+            '.rodape{margin-top:20px;font-size:11px;color:#9b8574}',
+            '@media print{body{background:#fff}.folha{border-color:#ddd}}',
+            '</style></head><body><div class="folha">',
+            '<img class="mascote" src="../assets/img/esquilo.webp" alt="Mascote Tico" onerror="this.style.display=\'none\'">',
+            '<h1>Comprovante de compra</h1>',
+            '<div class="sub">Livrinhos da Andréia · Vila dos Sentimentos</div>',
+            '<div class="linha"><span>Livro</span><b>' + esc(d.titulo) + '</b></div>',
+            '<div class="linha"><span>Comprador</span><b>' + esc(d.nome) + '</b></div>',
+            '<div class="linha"><span>CPF</span><b>' + esc(d.cpfFormatado) + '</b></div>',
+            '<div class="linha"><span>E-mail</span><b>' + esc(d.email) + '</b></div>',
+            '<div class="linha"><span>Data</span><b>' + quando.toLocaleString('pt-BR') + '</b></div>',
+            '<div class="linha"><span>Forma</span><b>' + esc(d.forma || 'Cartão (simulado)') + '</b></div>',
+            '<div class="valor">' + valor + '</div>',
+            '<div class="selo">PAGAMENTO CONFIRMADO</div><br>',
+            '<div class="codigo">' + esc(d.codigo) + '</div>',
+            '<div class="rodape">Este comprovante fica salvo na sua biblioteca (aba Comprovantes) e pode ser baixado de qualquer dispositivo com o mesmo login.<br>Livrinhos da Andréia — todos os sentimentos têm um lugar.</div>',
+            '</div></body></html>',
+        ].join('\n');
+    },
+
+    /* cria e guarda o comprovante de uma compra; devolve o HTML */
+    async gerarComprovante(venda) {
+        const user = _usuarioAtual() || {};
+        const codigo = 'LDA-' + String(venda.bookId).toUpperCase().slice(0, 6) + '-' + Date.now().toString(36).toUpperCase().slice(-6);
+        const dados = {
+            id: 'cmp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+            userId: venda.userId || user.id || '',
+            nome: user.name || (venda.email || '').split('@')[0] || 'Visitante',
+            email: venda.email || user.email || '',
+            cpf: user.cpf || '',
+            cpfFormatado: user.cpf ? (window.LDA.cpfMascara ? window.LDA.cpfMascara(user.cpf) : user.cpf) : 'não informado',
+            titulo: venda.titulo || venda.bookId,
+            price: venda.price,
+            forma: venda.test ? 'Modo de testes' : 'Cartão (simulado)',
+            date: venda.date || new Date().toISOString(),
+            codigo,
+        };
+        const html = this.comprovanteHTML(dados);
+        dados.html = html;
+        await DB.salvarComprovante(dados);
+        return dados;
+    },
+
+    async meusComprovantes() {
+        const user = _usuarioAtual();
+        const lista = user ? await DB.comprovantesDoUsuario(user.id) : await DB.todosComprovantes();
+        return lista.sort((a, b) => new Date(b.date) - new Date(a.date));
+    },
+
+    /* baixa o comprovante (HTML) de uma compra */
+    baixarComprovante(dados) {
+        const nome = 'comprovante-' + String(dados.titulo || 'livro').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.html';
+        const blob = new Blob([dados.html], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = nome;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    },
 
     /* -------------------- nuvem (GitHub) -------------------- */
     aplicarDaNuvem: _aplicarDaNuvem,

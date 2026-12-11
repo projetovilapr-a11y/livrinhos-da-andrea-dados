@@ -178,7 +178,13 @@
                     }
                     const res = await API.purchaseBook(book.id);
                     UI.showToast(res.jaPossuia ? 'Você já tinha este livro na sua biblioteca!' : 'Compra realizada! O livro já está na sua biblioteca.', 'sucesso');
-                    setTimeout(() => location.reload(), 900);
+                    if (res.comprovante) {
+                        setTimeout(() => {
+                            API.baixarComprovante(res.comprovante);
+                            UI.showToast('Comprovante baixado! (também fica na sua biblioteca)', 'sucesso');
+                        }, 400);
+                    }
+                    setTimeout(() => location.reload(), 1600);
                 } catch (e) {
                     UI.showToast(e.message, 'erro');
                     btn.disabled = false;
