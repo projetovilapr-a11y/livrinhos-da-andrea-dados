@@ -1,7 +1,7 @@
 /* Arquivo gerado pelo painel da Area Restrita - NAO EDITAR A MAO. */
 window.LDA_CATALOGO = {
  "versao": 11,
- "atualizadoEm": "2026-12-11T02:49:37.092Z",
+ "atualizadoEm": "2026-12-11T02:58:27.339Z",
  "livros": [
   {
    "id": "deco-monstro",

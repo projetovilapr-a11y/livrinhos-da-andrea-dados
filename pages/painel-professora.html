@@ -1441,7 +1441,10 @@
             const lista = window.LDA_SITE_ARQUIVOS || [];
             const pacote = [];
             let falhas = 0;
+            /* catálogo e livros entram fresco do banco (logo abaixo) — não duplicar */
+            const vemDoBanco = c => c.indexOf('data/livros/') === 0 || c.indexOf('data/bobbies/') === 0 || c.indexOf('js/catalogo-dados.js') === 0;
             for (const caminho of lista) {
+                if (vemDoBanco(caminho)) continue;
                 try {
                     const res = await fetch('../' + caminho, { cache: 'no-store' });
                     if (res.ok) pacote.push({ caminho: caminho, conteudo: await res.text() });
