@@ -1,6 +1,35 @@
 (function () {
 'use strict';
 
+
+/* ---------- CPF (validação de verdade, com dígito verificador) ---------- */
+function _soDigitos(v) { return String(v == null ? '' : v).replace(/\D/g, ''); }
+
+function _cpfValido(cpf) {
+    const d = _soDigitos(cpf);
+    if (d.length !== 11) return false;
+    if (/^(\d)\1{10}$/.test(d)) return false;
+    let soma = 0;
+    for (let i = 0; i < 9; i++) soma += parseInt(d[i], 10) * (10 - i);
+    let dig1 = (soma * 10) % 11; if (dig1 === 10) dig1 = 0;
+    if (dig1 !== parseInt(d[9], 10)) return false;
+    soma = 0;
+    for (let i = 0; i < 10; i++) soma += parseInt(d[i], 10) * (11 - i);
+    let dig2 = (soma * 10) % 11; if (dig2 === 10) dig2 = 0;
+    return dig2 === parseInt(d[10], 10);
+}
+
+function _cpfMascara(v) {
+    const d = _soDigitos(v).slice(0, 11);
+    if (d.length <= 3) return d;
+    if (d.length <= 6) return d.slice(0, 3) + '.' + d.slice(3);
+    if (d.length <= 9) return d.slice(0, 3) + '.' + d.slice(3, 6) + '.' + d.slice(6);
+    return d.slice(0, 3) + '.' + d.slice(3, 6) + '.' + d.slice(6, 9) + '-' + d.slice(9, 11);
+}
+
+window.LDA = window.LDA || {};
+window.LDA.cpfValido = _cpfValido;
+window.LDA.cpfMascara = _cpfMascara;
 const CONFIG = window.LDA.CONFIG;
 const DB = window.LDA.DB;
 const KV = window.LDA.KV;

@@ -116,6 +116,13 @@ const DB = {
 
     // usuários
     async getUsuario(id) { return _get('usuarios', id); },
+    async getUsuarioPorCpf(cpf) {
+        const d = String(cpf == null ? '' : cpf).replace(/\D/g, '');
+        const st = await _tx('usuarios', 'readonly');
+        const todos = await _todos('usuarios');
+        for (const u of todos) { if (String(u.cpf || '').replace(/\D/g, '') === d && d) return u; }
+        return null;
+    },
     async getUsuarioPorEmail(email) {
         const st = await _tx('usuarios', 'readonly');
         return _wrap(st.index('email').get(String(email).toLowerCase().trim()));
