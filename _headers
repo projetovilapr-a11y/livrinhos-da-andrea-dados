@@ -14,12 +14,15 @@
 /data/*
   Cache-Control: public, max-age=300, must-revalidate
 
-/js/catalogo-dados.js
-  Cache-Control: public, max-age=0, must-revalidate
-
 # codigo e estilo: uma semana (o Netlify revalida rapido)
 /js/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/* o catálogo tem de estar SEMPRE fresco: a publicação sobrescreve este mesmo
+   arquivo, e cache longo = visitante vendo a lista de livros velha por dias.
+   (vem DEPOIS da regra genérica: o Netlify aplica a última que casa) */
+/js/catalogo-dados.js
+  Cache-Control: public, max-age=0, must-revalidate
 
 /css/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
