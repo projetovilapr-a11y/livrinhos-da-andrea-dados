@@ -79,6 +79,11 @@
                     <label>Nome Completo</label>
                     <input type="text" id="reg-name" placeholder="Ex: Maria Silva">
                 </div>
+                <div class="form-group">
+                    <label>CPF</label>
+                    <input type="text" id="reg-cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off">
+                    <p class="small-note">O CPF é o identificador das suas compras (para baixar os comprovantes em qualquer dispositivo).</p>
+                </div>
             </div>
             <div class="form-group">
                 <label>E-mail</label>
@@ -155,6 +160,14 @@
             toggleBtn.innerText = isLogin ? 'Cadastre-se aqui!' : 'Faça login!';
         });
 
+        document.addEventListener('input', (ev) => {
+            const alvo = ev.target;
+            if (alvo && alvo.id === 'reg-cpf' && window.LDA && window.LDA.cpfMascara) {
+                const formatado = window.LDA.cpfMascara(alvo.value);
+                if (formatado !== alvo.value) alvo.value = formatado;
+            }
+        });
+
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('auth-email').value.trim();
@@ -166,7 +179,8 @@
                     await API.login(email, password);
                 } else {
                     const name = document.getElementById('reg-name').value;
-                    await API.register({ name, email, password });
+                    const cpf = document.getElementById('reg-cpf').value;
+                    await API.register({ name, email, password, cpf });
                     UI.showToast('Conta criada! Bem-vindo(a) à Vila!', 'sucesso');
                 }
                 const destino = sessionStorage.getItem('lda_redirect');

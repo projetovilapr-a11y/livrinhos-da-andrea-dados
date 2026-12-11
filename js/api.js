@@ -718,13 +718,19 @@ const API = {
         const password = String(userData.password || '');
         if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Digite um e-mail válido.');
         if (password.length < 4) throw new Error('A senha precisa ter pelo menos 4 caracteres.');
+        const cpf = _soDigitos(userData.cpf);
+        if (!cpf) throw new Error('Digite o CPF.');
+        if (!_cpfValido(cpf)) throw new Error('CPF inválido — confira os números.');
         const existe = await DB.getUsuarioPorEmail(email);
         if (existe) throw new Error('E-mail já cadastrado.');
+        const cpfEmUso = await DB.getUsuarioPorCpf(cpf);
+        if (cpfEmUso) throw new Error('Esse CPF já está cadastrado em outra conta.');
         const novo = {
             id: _novoId(),
             name: (userData.name || '').trim() || email.split('@')[0],
             email,
             password: await sha256Hex(password),
+            cpf,
             criadoEm: new Date().toISOString(),
         };
         await DB.salvarUsuario(novo);
@@ -740,7 +746,7 @@ const API = {
     },
 
     _iniciarSessao(usuario) {
-        _flag.set(K.USER, JSON.stringify({ id: usuario.id, name: usuario.name, email: usuario.email, criadoEm: usuario.criadoEm }));
+        _flag.set(K.USER, JSON.stringify({ id: usuario.id, name: usuario.name, email: usuario.email, cpf: usuario.cpf || '', criadoEm: usuario.criadoEm }));
         return usuario;
     },
 
