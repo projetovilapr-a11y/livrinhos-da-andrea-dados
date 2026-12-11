@@ -13,4 +13,4 @@
 # site é PUBLICO e serve os mesmos arquivos — sem esta regra qualquer
 # visitante baixaria o backup inteiro. Regra criada em 2026-12-11.
 # ------------------------------------------------------------------
-/backups/*     /404.html                       404
+/backups/*     /404.html                       404!
