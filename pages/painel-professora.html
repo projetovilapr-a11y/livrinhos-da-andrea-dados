@@ -1703,7 +1703,16 @@
                 const la = await G.listar(cfg, pasta);
                 for (const n of la) { const c = pasta + '/' + n; if (!meusPub.has(c)) removerPub.push(c); }
             }
-            const resumo =
+            /* TRAVA DE SEGURANÇA: se este navegador está com 3 ou mais livros/
+                   atividades A MENOS que a nuvem, o banco local provavelmente
+                   perdeu os dados — publicar assim APAGARIA livros do site.
+                   Bloqueia e manda restaurar da nuvem primeiro. */
+                const apagaveis = removerPub.filter(p => p.indexOf('data/livros/') === 0 || p.indexOf('data/bobbies/') === 0).length;
+                if (apagaveis >= 3) {
+                    UI.showToast('PUBLICAÇÃO BLOQUEADA: seu painel está vendo ' + (apagaveis) + ' arquivo(s) de livro a menos que o site (banco deste navegador pode ter perdido os livros). Toque em "Baixar da nuvem (restaurar)" na aba Nuvem e tente de novo.', 'erro');
+                    return;
+                }
+                const resumo =
                 'PUBLICAR AGORA? (confirmação final)\n\n' +
                 '• ' + pub.itens.length + ' arquivo(s) de livro/atividade serão atualizados (catálogo versão ' + pub.versao + ')\n' +
                 (removerPub.length
