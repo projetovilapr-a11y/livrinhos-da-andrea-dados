@@ -1696,21 +1696,36 @@
         async function publicarDeVerdade() {
             const cfg = G.lerCfg();
             if (!cfg.token || !G.configurado()) throw new Error('A nuvem não está configurada (falta o token). Abra a aba Nuvem (GitHub), cole o token e toque em "Testar conexão".');
-            const pub = await API.gerarPublicacaoJs();
-            const meusPub = new Set(pub.itens.map(i => i.caminho));
-            const removerPub = [];
+            let pub = await API.gerarPublicacaoJs();
+            let meusPub = new Set(pub.itens.map(i => i.caminho));
+            let removerPub = [];
             for (const pasta of ['data/livros', 'data/bobbies']) {
                 const la = await G.listar(cfg, pasta);
                 for (const n of la) { const c = pasta + '/' + n; if (!meusPub.has(c)) removerPub.push(c); }
             }
-            /* TRAVA DE SEGURANÇA: se este navegador está com 3 ou mais livros/
-                   atividades A MENOS que a nuvem, o banco local provavelmente
-                   perdeu os dados — publicar assim APAGARIA livros do site.
-                   Bloqueia e manda restaurar da nuvem primeiro. */
-                const apagaveis = removerPub.filter(p => p.indexOf('data/livros/') === 0 || p.indexOf('data/bobbies/') === 0).length;
+            /* BANCO ATRASADO: se este navegador está com 3 ou mais livros a menos
+                   que a nuvem (o banco local perdeu dados), o painel puxa TUDO da
+                   nuvem sozinho — o "Concluir publicação" passa a funcionar sempre
+                   e nada do site é apagado por engano. */
+                let apagaveis = removerPub.filter(p => p.indexOf('data/livros/') === 0 || p.indexOf('data/bobbies/') === 0).length;
                 if (apagaveis >= 3) {
-                    UI.showToast('PUBLICAÇÃO BLOQUEADA: seu painel está vendo ' + (apagaveis) + ' arquivo(s) de livro a menos que o site (banco deste navegador pode ter perdido os livros). Toque em "Baixar da nuvem (restaurar)" na aba Nuvem e tente de novo.', 'erro');
-                    return;
+                    estadoBotoesNuvem(true, 'Puxando os livros da nuvem (seu painel estava atrasado)…');
+                    UI.showToast('Seu painel estava com ' + apagaveis + ' livro(s) a menos que o site — puxando tudo da nuvem automaticamente antes de publicar…', 'aviso');
+                    const dados = await G.baixar(cfg);
+                    await API.aplicarDaNuvem(dados);
+                    renderBooks();
+                    /* recalcula a publicacao com o banco ja completo */
+                    pub = await API.gerarPublicacaoJs();
+                    meusPub = new Set(pub.itens.map(i => i.caminho));
+                    removerPub = [];
+                    for (const pasta of ['data/livros', 'data/bobbies']) {
+                        const la = await G.listar(cfg, pasta);
+                        for (const n of la) { const c = pasta + '/' + n; if (!meusPub.has(c)) removerPub.push(c); }
+                    }
+                    apagaveis = removerPub.filter(p => p.indexOf('data/livros/') === 0 || p.indexOf('data/bobbies/') === 0).length;
+                    if (apagaveis > 0) {
+                        UI.showToast('Ainda restam ' + apagaveis + ' arquivo(s) na nuvem sem livro aqui — a proxima tela lista o que sera removido. Revise com cuidado.', 'aviso');
+                    }
                 }
                 const resumo =
                 'PUBLICAR AGORA? (confirmação final)\n\n' +
