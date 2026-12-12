@@ -51,6 +51,34 @@ const validarMetadados = window.LDA.validarMetadados;
 const slugificar = window.LDA.slugificar;
 const formatarBobbieHTML = window.LDA.formatarBobbieHTML;
 
+/* ---------- EXCLUSOES: apagou, e pra valer ----------
+   A exclusao fica registrada aqui para sobreviver a sincronizacao com a
+   nuvem ou com o catalogo do site (sem isso, um "restaurar" ou um F5
+   ressuscitavam o livro) e para a publicacao REMOVER o arquivo do site. */
+async function _lenExclusoes() {
+    const l = await KV.get('lda_exclusoes');
+    return Array.isArray(l) ? l : [];
+}
+async function _registrarExclusao(tipo, chave) {
+    const k = String(chave || '');
+    if (!k) return;
+    const l = await _lenExclusoes();
+    if (l.some((x) => x.tipo === tipo && x.chave === k)) return;
+    l.push({ tipo: tipo, chave: k, em: new Date().toISOString() });
+    await KV.set('lda_exclusoes', l);
+}
+async function _perdoarExclusao(tipo, chave) {
+    const k = String(chave || '');
+    if (!k) return;
+    const l = await _lenExclusoes();
+    const nova = l.filter((x) => !(x.tipo === tipo && x.chave === k));
+    if (nova.length !== l.length) await KV.set('lda_exclusoes', nova);
+}
+async function _estaExcluido(tipo, chaves) {
+    const l = await _lenExclusoes();
+    return (chaves || []).some((c) => c && l.some((x) => x.tipo === tipo && x.chave === String(c)));
+}
+
 /* ---------- carregamento de dados EMBUTIDOS no site (sem fetch: funciona em file://) ---------- */
 const BASE_JS = (function () {
     try {
@@ -138,6 +166,7 @@ async function _aplicarDaNuvem(dados) {
 
     for (const l of cat.livros) {
         const id = String(l.id);
+        if (await _estaExcluido('livro', [id, l.slug])) continue;   /* apagou e pra valer */
         const existente = await DB.getLivro(id);
         if (existente && existente.origem === 'local') continue;  /* edição local manda */
         const livro = {
@@ -166,6 +195,7 @@ async function _aplicarDaNuvem(dados) {
 
     for (const b of (cat.bobbies || [])) {
         if (!b || !b.slug) continue;
+        if (await _estaExcluido('bobbie', [b.slug])) continue;
         const existente = await DB.getBobbie(b.slug);
         if (existente && existente.origem === 'local') continue;
         const cifrado = dados.bobbies && (dados.bobbies[b.slug] || dados.bobbies[b.slug + '.js']);
@@ -342,6 +372,7 @@ const API = {
             if (versaoArquivo > sync.versao) {
                 for (const l of oficial.livros) {
                     const id = String(l.id);
+                    if (await _estaExcluido('livro', [id, l.slug])) continue;
                     const existente = await DB.getLivro(id);
                     // edicao local (dirty) nunca e sobrescrita pelo arquivo do site
                     if (dirty && existente && existente.origem === 'local') continue;
@@ -364,6 +395,7 @@ const API = {
                 // bobbie goods publicados no site
                 for (const b of (oficial.bobbies || [])) {
                     if (!b || !b.slug) continue;
+                    if (await _estaExcluido('bobbie', [b.slug])) continue;
                     const existente = await DB.getBobbie(b.slug);
                     if (!existente || existente.origem !== 'local') {
                         await DB.salvarBobbie({ ...b, origem: 'oficial' });
@@ -444,6 +476,8 @@ const API = {
         if (erros.length) throw new Error(erros[0]);
         const id = meta.id ? String(meta.id) : _novoId();
         const existente = await DB.getLivro(id);
+        await _perdoarExclusao('livro', id);
+        await _perdoarExclusao('livro', existente?.slug || slugificar(meta.title));
         const livro = {
             id,
             slug: existente?.slug || slugificar(meta.title),
@@ -474,6 +508,8 @@ const API = {
 
         const id = meta.id ? String(meta.id) : _novoId();
         const existente = meta.id ? await DB.getLivro(String(meta.id)) : null;
+        await _perdoarExclusao('livro', id);
+        await _perdoarExclusao('livro', existente?.slug || slugificar(meta.title || titulo));
 
         const dados = JSON.stringify(conteudo);
         const { iv, ct } = await encriptarTexto(dados);
@@ -509,14 +545,19 @@ const API = {
 
     async deleteBook(id) {
         const sid = String(id);
+        const livroAtual = await DB.getLivro(sid);
         /* remove o Bobbie Goods ligado a este livro (se houver) */
         try {
             const bobbies = (await DB.todosBobbies()).filter(Boolean)
                 .filter(b => String(b.bookId) === sid);
-            for (const b of bobbies) await DB.removerBobbie(b.slug);
+            for (const b of bobbies) { await DB.removerBobbie(b.slug); await _registrarExclusao('bobbie', b.slug); }
         } catch (e) { /* segue a remocao do livro */ }
         await DB.removerLivro(sid);
         await DB.removerConteudo(sid);
+        /* REGISTRA: sincronizacao nenhuma traz de volta e a publicacao
+           remove o arquivo do site de verdade */
+        await _registrarExclusao('livro', sid);
+        if (livroAtual && livroAtual.slug) await _registrarExclusao('livro', livroAtual.slug);
         await KV.set('catalogo_dirty', 1);
         await KV.set('catalogo_versao_local', Date.now());
         _sincronizaEventos();
@@ -748,6 +789,7 @@ const API = {
             if (livro && livro.bobbie === s) await DB.salvarLivro({ ...livro, bobbie: null });
         }
         await DB.removerBobbie(s);
+        await _registrarExclusao('bobbie', s);
         await KV.set('catalogo_dirty', 1);
         await KV.set('catalogo_versao_local', Date.now());
         try { window.dispatchEvent(new Event('catalogo-alterado')); } catch (e) {}
