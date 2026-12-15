@@ -142,10 +142,10 @@ async function sessao(senha) {
 }
 
 /* garante sessão válida; se preciso, pede a senha (uma vez) */
-async function garantirSessao() {
+async function garantirSessao(motivo) {
     if (sessaoValida()) return sessaoSalva().token;
     if (!(await ping())) throw new Error('a nuvem segura não está disponível neste endereço — use a aba Nuvem e cole o token (modo clássico)');
-    var senha = await pedirSenha();
+    var senha = await pedirSenha(motivo);
     if (!senha) throw new Error('publicação cancelada — a senha não foi confirmada');
     var s = await sessao(senha);
     return s.token;
@@ -159,7 +159,8 @@ async function chamar(rota, corpo, ms) {
     } catch (e) {
         if (e && e.status === 401) {
             limparSessao();
-            token = await garantirSessao();
+            /* o motivo entra no próximo pedido de senha (ex.: "senha incorreta") */
+            token = await garantirSessao(e && e.message ? e.message : '');
             return await fetchJson(rota, corpo, token, ms);
         }
         throw e;
