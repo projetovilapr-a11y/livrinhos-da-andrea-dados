@@ -8,9 +8,20 @@
 /catalogo      /pages/catalogo.html            301
 
 # ------------------------------------------------------------------
-# SEGURANCA: a pasta backups/ guarda o backup completo (contas,
-# bibliotecas e VENDAS dos clientes). O repositorio é privado, mas o
-# site é PUBLICO e serve os mesmos arquivos — sem esta regra qualquer
-# visitante baixaria o backup inteiro. Regra criada em 2026-12-11.
+# SEGURANCA (leia antes de publicar!)
+#
+# O Cloudflare Pages serve TODO arquivo presente na pasta publicada e
+# o _redirects NAO aceita codigo 404 (so 200/301/302/303/307/308).
+# Portanto a unica protecao real e NUNCA manter na pasta publicada:
+#   - backups/  (contas, bibliotecas e VENDAS dos clientes)
+#   - .goal/    (estado local de planejamento do projeto)
+# Antes de publicar, confira que essas pastas nao existem aqui.
+# Regra original de 2026-12-11 (era do Netlify, que aceitava 404!).
 # ------------------------------------------------------------------
-/backups/*     /404.html                       404!
+# (2026-12-12) No Cloudflare, redirect e seguido ANTES do asset
+# (inclusive asset cacheado) — entao o 302 funciona como bloqueio
+# mesmo que o arquivo exista por engano. 404! do Netlify NAO vale aqui.
+/backups/*         /404.html  302
+/.goal/state.json  /404.html  302
+/.goal/*           /404.html  302
+/netlify.toml      /404.html  302

@@ -6,19 +6,19 @@
     <title>Área Restrita — Livrinhos da Andréa</title>
     <!-- ===== SEO ===== -->
     <meta name="description" content="Livrinhos da Andréa — a Vila dos Sentimentos, onde todo sentimento tem um lugar.">
-    <link rel="canonical" href="https://viladossentimentos.netlify.app/pages/painel-professora.html">
+    <link rel="canonical" href="https://viladossentimentos.pages.dev/pages/painel-professora.html">
     <meta name="robots" content="index, follow">
     <meta property="og:site_name" content="Livrinhos da Andréa">
     <meta property="og:type" content="article">
     <meta property="og:title" content="Livrinhos da Andréa — a Vila dos Sentimentos, onde todo sentimento tem um lugar.">
     <meta property="og:description" content="Livrinhos da Andréa — a Vila dos Sentimentos, onde todo sentimento tem um lugar.">
-    <meta property="og:url" content="https://viladossentimentos.netlify.app/pages/painel-professora.html">
-    <meta property="og:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <meta property="og:url" content="https://viladossentimentos.pages.dev/pages/painel-professora.html">
+    <meta property="og:image" content="https://viladossentimentos.pages.dev/assets/img/capa-vila-sentimentos.webp">
     <meta property="og:locale" content="pt_BR">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Livrinhos da Andréa">
     <meta name="twitter:description" content="Livrinhos da Andréa — a Vila dos Sentimentos, onde todo sentimento tem um lugar.">
-    <meta name="twitter:image" content="https://viladossentimentos.netlify.app/assets/img/capa-vila-sentimentos.webp">
+    <meta name="twitter:image" content="https://viladossentimentos.pages.dev/assets/img/capa-vila-sentimentos.webp">
     <link rel="apple-touch-icon" href="/assets/img/favicon.png">
     <!-- ===== /SEO ===== -->
     <script src="../js/protecao.js" defer></script>
@@ -129,6 +129,7 @@
     <script src="../js/verificacao.js"></script>
     <script src="../js/nuvem-manifest.js"></script>
     <script src="../js/nuvem-github.js"></script>
+    <script src="../js/nuvem-proxy.js"></script>
     <script src="../js/catalogo-dados.js"></script>
     <script src="../js/zip.js"></script>
     <script src="../js/ui.js"></script>
@@ -189,7 +190,7 @@
                 </details>
                 <button id="verif-cancelar" class="btn btn-contorno" style="width:100%">Cancelar e voltar</button>
             </div>
-            <p class="small-note" style="margin-top:14px;">Esqueceu a senha? Troque em <strong>js/config.js</strong> (hash SHA-256) ou use a aba <strong>Senhas</strong> depois de entrar.</p>
+            <p class="small-note" style="margin-top:14px;">Esqueceu a senha? Fale com o suporte da loja.</p>
             <a href="../index.html" class="small-note" style="text-align:center; display:block; margin-top:8px;">← Voltar para a loja</a>
         </div>
     </div>
@@ -199,6 +200,7 @@
         <aside class="admin-sidebar">
             <h3 style="color:white; font-size:var(--fs-lg);">Painel da Professora</h3>
             <nav style="margin-top:24px; display:flex; flex-direction:column; gap:8px;">
+                <button class="admin-nav-item" id="nav-tutorial" style="background:var(--amarelo-500); color:var(--marrom-800); font-weight:700;">📖 Tutorial — como usar</button>
                 <button class="admin-nav-item ativo" id="nav-livros">📚 Gerenciar Livros</button>
                 <button class="admin-nav-item" id="nav-vendas">💰 Vendas</button>
                 <button class="admin-nav-item" id="nav-senhas">🔑 Senhas</button>
@@ -211,6 +213,154 @@
         </aside>
         <a class="pular-para-conteudo" href="#conteudo">Pular para o conteúdo</a>
     <main id="conteudo" class="admin-main">
+
+            <!-- ===== TUTORIAL ===== -->
+            <div id="view-tutorial" style="display:none">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <h1 style="color:var(--marrom-700); margin-bottom:8px;">📖 Tutorial — como usar o painel</h1>
+                    <button type="button" id="imprimir-tutorial" class="btn btn-contorno" style="font-size:1rem;">🖨️ Imprimir o tutorial</button>
+                </div>
+                <p style="font-size:1.15rem; margin-bottom:20px;">Leia os cartões abaixo <strong>na ordem</strong>. Cada cartão é um assunto, escrito bem devagar, em português claro. Se preferir, peça a alguém de confiança para fazer a primeira vez junto com você.</p>
+
+                <div class="admin-card" style="margin-bottom:16px; border-left:6px solid var(--amarelo-500);">
+                    <h2 style="color:var(--marrom-700); font-size:1.4rem;">🚪 1. Como entrar no painel</h2>
+                    <ol style="font-size:1.1rem; line-height:1.9; padding-left:26px;">
+                        <li>Abra o site da loja no navegador (o endereço que termina com <strong>.pages.dev</strong>).</li>
+                        <li>Role até o fim e clique em <strong>Área Restrita</strong> (canto de cima, botão laranja).</li>
+                        <li>Digite a <strong>senha do painel</strong> e clique em <strong>Desbloquear Painel</strong>.</li>
+                        <li>Se pedirem um código por e-mail, abra o e-mail <strong>projetovilapr@gmail.com</strong>, copie os 6 números e cole na tela.</li>
+                        <li>Pronto — você está dentro. Este painel é <strong>seu</strong>: só quem tem a senha entra.</li>
+                    </ol>
+                </div>
+
+                <div class="admin-card" style="margin-bottom:16px; border-left:6px solid var(--rosa-600);">
+                    <h2 style="color:var(--marrom-700); font-size:1.4rem;">📚 2. Como colocar um livro novo</h2>
+                    <p>Um livro é um <strong>arquivo HTML</strong> — aquele que você recebe pronto, com a história e os desenhos. O painel lê esse arquivo sozinho.</p>
+                    <ol style="font-size:1.1rem; line-height:1.9; padding-left:26px;">
+                        <li>Na aba <strong>📚 Gerenciar Livros</strong>, clique no botão rosa <strong>+ Adicionar Livro</strong>.</li>
+                        <li>Clique na área <strong>“Clique para escolher ou arraste o arquivo aqui”</strong> e escolha o arquivo do livro no computador.</li>
+                        <li>Espere aparecer a <strong>capa</strong> e o <strong>título</strong>. Se a capa não aparecer, clique em <strong>Escolher imagem da capa</strong> (opcional).</li>
+                        <li>Preencha <strong>Título</strong>, <strong>Faixa Etária</strong> (Infantil, Pré-adolescente…) e o <strong>Preço</strong> — escreva como se fala: <strong>19,90</strong> (com vírgula).</li>
+                        <li>Clique em <strong>Salvar Livro</strong>.</li>
+                        <li>Vai aparecer <strong>“Livro adicionado! Lembre-se de publicar para todos verem.”</strong> — sigifica que o livro está <strong>só neste computador</strong>. Agora faça o passo 4 (Publicar).</li>
+                    </ol>
+                    <p class="small-note" style="font-size:1rem;">💡 O preço aceita vírgula: 19,90 · 15,00 · 1.234,56</p>
+                </div>
+
+                <div class="admin-card" style="margin-bottom:16px; border-left:6px solid var(--azul-600);">
+                    <h2 style="color:var(--marrom-700); font-size:1.4rem;">✏️ 3. Como mudar preço, título ou capa</h2>
+                    <ol style="font-size:1.1rem; line-height:1.9; padding-left:26px;">
+                        <li>Na aba <strong>📚 Gerenciar Livros</strong>, encontre o livro na lista.</li>
+                        <li>Clique em <strong>✏️ Editar</strong> na linha do livro.</li>
+                        <li>Mude o que precisar e clique em <strong>Salvar</strong>.</li>
+                        <li>Depois <strong>publique</strong> (passo 4) para a mudança valer para todo mundo.</li>
+                    </ol>
+                </div>
+
+                <div class="admin-card" style="margin-bottom:16px; border-left:6px solid var(--sucesso);">
+                    <h2 style="color:var(--marrom-700); font-size:1.4rem;">📦 4. PUBLICAR — o botão mais importante</h2>
+                    <p style="font-size:1.15rem;"><strong>Publicar</strong> é o que faz o livro (ou a mudança) aparecer <strong>para todas as pessoas</strong> que entrarem no site. Sem publicar, só você vê.</p>
+                    <ol style="font-size:1.1rem; line-height:1.9; padding-left:26px;">
+                        <li>Clique na aba <strong>📦 Publicar / Backup</strong>.</li>
+                        <li>Clique no botão <strong>Concluir publicação</strong>.</li>
+                        <li>Vai aparecer uma confirmação dizendo <strong>quantos arquivos</strong> sobem e se algo será <strong>removido</strong>. Leia com calma.</li>
+                        <li>Clique em <strong>OK</strong> (confirmação final).</li>
+                        <li>Espere <strong>1 ou 2 minutos</strong>. Depois abra o site numa janela anônima e confira: o livro novo está na loja.</li>
+                    </ol>
+                    <p class="small-note" style="font-size:1rem;">✅ Depois de publicar, o catálogo fica marcado como <strong>“em dia com o publicado”</strong>.</p>
+                    <p class="small-note" style="font-size:1rem;">⚠️ Se aparecer <strong>“PUBLICAÇÃO BLOQUEADA”</strong>: o painel está vendo menos livros que o site. Clique em <strong>“Baixar da nuvem (restaurar)”</strong> na aba ☁️ Nuvem e tente de novo. É uma proteção contra apagar livro sem querer.</p>
+                </div>
+
+                <div class="admin-card" style="margin-bottom:16px; border-left:6px solid var(--erro);">
+                    <h2 style="color:var(--marrom-700); font-size:1.4rem;">🗑️ 5. Como remover um livro</h2>
+                    <ol style="font-size:1.1rem; line-height:1.9; padding-left:26px;">
+                        <li>Na aba <strong>📚 Gerenciar Livros</strong>, clique em <strong>🗑️ Remover</strong> na linha do livro.</li>
+                        <li>Confirme clicando em <strong>OK</strong>.</li>
+                        <li><strong>Publique</strong> (passo 4). A remoção só vale para os visitantes depois de publicar.</li>
+                    </ol>
+                    <p class="small-note" style="font-size:1rem;">ℹ️ Atenção: quem já comprou o livro perde o acesso à leitura quando ele sai do site.</p>
+                </div>
+
+                <div class="admin-card" style="margin-bottom:16px; border-left:6px solid var(--amarelo-700);">
+                    <h2 style="color:var(--marrom-700); font-size:1.4rem;">🎨 6. Bobbie Goods (o livro de colorir)</h2>
+                    <p>O Bobbie Goods é a versão <strong>para colorir</strong> de um livro. Ele anda junto com o livro.</p>
+                    <ol style="font-size:1.1rem; line-height:1.9; padding-left:26px;">
+                        <li>Na aba <strong>📚 Gerenciar Livros</strong>, clique em <strong>+ Bobbie Goods</strong>.</li>
+                        <li>Escolha o arquivo do livro de colorir e diga <strong>a qual livro ele pertence</strong>.</li>
+                        <li>Salve e depois <strong>publique</strong> (passo 4).</li>
+                        <li>Para trocar o colorir de um livro: <strong>Editar</strong> o livro → seção Bobbie Goods → escolher outro arquivo → salvar → publicar.</li>
+                    </ol>
+                </div>
+
+                <div class="admin-card" style="margin-bottom:16px; border-left:6px solid var(--marrom-500);">
+                    <h2 style="color:var(--marrom-700); font-size:1.4rem;">💰 7. Vendas e comprovantes</h2>
+                    <ol style="font-size:1.1rem; line-height:1.9; padding-left:26px;">
+                        <li>Clique na aba <strong>💰 Vendas</strong>.</li>
+                        <li>Você vê o resumo: quantas vendas, quanto entrou, quanto é o valor médio.</li>
+                        <li>Logo acima tem o <strong>gráfico dos últimos 14 dias</strong>: cada barrinha é um dia. Passe o mouse por cima para ver quantas vendas e qual valor. Dia sem venda = barrinha cinza.</li>
+                        <li>Para levar a planilha para o computador, clique em <strong>Exportar vendas (CSV)</strong> — abre no Excel.</li>
+                        <li>O <strong>comprovante</strong> de cada compra é gerado na hora e baixado por quem comprou.</li>
+                    </ol>
+                </div>
+
+                <div class="admin-card" style="margin-bottom:16px; border-left:6px solid var(--azul-700);">
+                    <h2 style="color:var(--marrom-700); font-size:1.4rem;">💾 8. Backup — a cópia de segurança</h2>
+                    <p>O backup guarda <strong>tudo</strong> (livros, contas, compras) num arquivo só. Se o computador queimar ou você trocar de aparelho, é com ele que se recupera tudo.</p>
+                    <ol style="font-size:1.1rem; line-height:1.9; padding-left:26px;">
+                        <li>Clique na aba <strong>📦 Publicar / Backup</strong> (ou ☁️ Nuvem).</li>
+                        <li>Clique em <strong>Baixar backup completo (com vendas)</strong>.</li>
+                        <li>O arquivo vai para a pasta <strong>Downloads</strong>, com o nome do dia.</li>
+                        <li>Guarde uma cópia num pen drive ou no e-mail — <strong>fora do computador</strong>.</li>
+                    </ol>
+                    <p class="small-note" style="font-size:1rem;">🔐 Esse arquivo tem dados dos clientes: não mande por WhatsApp e não deixe em computador compartilhado.</p>
+                </div>
+
+                <div class="admin-card" style="margin-bottom:16px; border-left:6px solid var(--marrom-300);">
+                    <h2 style="color:var(--marrom-700); font-size:1.4rem;">☁️ 9. O tal do GitHub (só precisa fazer 1 vez)</h2>
+                    <ol style="font-size:1.1rem; line-height:1.9; padding-left:26px;">
+                        <li>O site guarda os livros num cofre na internet chamado <strong>GitHub</strong>. O painel usa uma <strong>chave</strong> (token) para abrir esse cofre.</li>
+                        <li>Na aba <strong>☁️ Nuvem (GitHub)</strong>, tem um campo escrito <strong>token</strong>. Cole a chave ali (a mesma de sempre, fornecida pelo suporte).</li>
+                        <li>Clique em <strong>Testar conexão</strong>. Deve aparecer <strong>“conectado”</strong> em verde.</li>
+                        <li>Pronto — nunca mais precisa fazer isso <strong>neste computador</strong>.</li>
+                    </ol>
+                </div>
+
+                <div class="admin-card" style="margin-bottom:16px; border-left:6px solid var(--sucesso);">
+                    <h2 style="color:var(--marrom-700); font-size:1.4rem;">📊 8. Registro de vendas por CPF (a pessoa compra em um lugar, lê em qualquer)</h2>
+                    <p>Quando alguém compra, a compra fica registrada <strong>naquele aparelho</strong>. Para a pessoa conseguir <strong>ver e ler o livro em qualquer celular ou computador</strong>, existe o <strong>Registro de vendas por CPF</strong>.</p>
+                    <ol style="font-size:1.1rem; line-height:1.9; padding-left:26px;">
+                        <li>Clique na aba <strong>📦 Publicar / Backup</strong>.</li>
+                        <li>Clique em <strong>📊 Publicar registro de vendas (CPF)</strong>.</li>
+                        <li>Leia a explicação e clique em <strong>OK</strong>.</li>
+                        <li>Pronto — em 1 ou 2 minutos, quem comprar (com o <strong>mesmo CPF</strong>) passa a ver o livro na <strong>Minha Biblioteca</strong> em qualquer aparelho, bastando entrar com o mesmo CPF.</li>
+                    </ol>
+                    <p class="small-note" style="font-size:1rem;">🔐 O registro leva só <strong>CPF + livro + data</strong> — <strong>nunca</strong> e-mail ou senha. Os dados dos clientes não ficam expostos.</p>
+                </div>
+
+<div class="admin-card" style="margin-bottom:16px; border-left:6px solid var(--marrom-700);">
+                    <h2 style="color:var(--marrom-700); font-size:1.4rem;">🔑 10. Como trocar as senhas</h2>
+                    <ol style="font-size:1.1rem; line-height:1.9; padding-left:26px;">
+                        <li>Clique na aba <strong>🔑 Senhas</strong>.</li>
+                        <li>Digite a senha nova (simples, que você lembre) e clique em <strong>Salvar nova senha</strong>.</li>
+                        <li>Anote num papel guardado em casa. Se esquecer, dá para voltar à senha do site com <strong>Restaurar senhas</strong>.</li>
+                    </ol>
+                </div>
+
+                <div class="admin-card" style="margin-bottom:16px; border-left:6px solid var(--amarelo-500);">
+                    <h2 style="color:var(--marrom-700); font-size:1.4rem;">🆘 11. Algo deu errado? Leia aqui</h2>
+                    <p style="font-size:1.05rem;"><strong>“Publiquei mas o site não mudou.”</strong><br>Espere 2 minutos e aperte F5 (atualizar). Ainda igual? Avise o suporte.</p>
+                    <p style="font-size:1.05rem;"><strong>“Sumiu um livro da lista.”</strong><br>O navegador pode ter perdido os dados. Vá na aba ☁️ Nuvem → <strong>Baixar da nuvem (restaurar)</strong>. Os livros voltam.</p>
+                    <p style="font-size:1.05rem;"><strong>“Apareceu PUBLICAÇÃO BLOQUEADA.”</strong><br>É a proteção contra apagar livro sem querer. Faça o “Baixar da nuvem (restaurar)” e tente de novo.</p>
+                    <p style="font-size:1.05rem;"><strong>“Deu erro no backup / na nuvem.”</strong><br>Quase sempre é a chave (token) que sumiu. Repita o passo 9.</p>
+                    <p style="font-size:1.05rem;"><strong>“O preço não salva.”</strong><br>Escreva com vírgula: <strong>19,90</strong>. Sem “R$” e sem texto.</p>
+                    <p style="font-size:1.05rem;"><strong>“Não consigo entrar no painel.”</strong><br>Confira a senha (a aba 🔑 Senhas explica como trocar). Se o código por e-mail não chegar, olhe a caixa de spam.</p>
+                </div>
+
+                <div class="admin-card" style="margin-bottom:16px;">
+                    <h2 style="color:var(--marrom-700); font-size:1.4rem;">📞 Precisa de ajuda?</h2>
+                    <p style="font-size:1.1rem;">Chame o suporte (Ric) e descreva <strong>o que você clicou</strong> e <strong>o que apareceu na tela</strong>. Se der, tire uma foto da tela. Assim a resolução é rápida.</p>
+                </div>
+            </div>
 
             <!-- ===== LIVROS ===== -->
             <div id="view-livros">
@@ -283,6 +433,7 @@
             <div id="view-vendas" style="display:none">
                 <h1 style="color:var(--marrom-700); margin-bottom:24px;">Vendas Realizadas</h1>
                 <div class="kpi-grade" id="sales-kpis"></div>
+                <div id="vendas-grafico"></div>
                 <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
                     <button id="exportar-vendas" class="btn btn-secundario"><i data-icone="download"></i> Exportar vendas (CSV)</button>
                     <span class="small-note" style="align-self:center">Abre no Excel/Planilhas — útil para a contabilidade.</span>
@@ -365,7 +516,12 @@
 
             <!-- ===== PUBLICAÇÃO / BACKUP ===== -->
             <div id="view-publicar" style="display:none">
-                <h1 style="color:var(--marrom-700); margin-bottom:24px;">Publicar no site & Backup</h1>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:24px;">
+                    <h1 style="color:var(--marrom-700); margin-bottom:0;">Publicar no site & Backup</h1>
+                    <button type="button" id="atalho-tutorial" class="btn btn-contorno" style="font-size:1rem;">📖 Dúvidas? Abrir o Tutorial</button>
+                    <button type="button" id="publicar-registro" class="btn btn-contorno" style="font-size:1rem;">📊 Publicar registro de vendas (CPF)</button>
+                    <p class="small-note" style="width:100%; margin-top:4px;">O registro leva ao GitHub a lista de compras por CPF (sem e-mail nem senha). Com ele, quem comprou um livro consegue ver e ler o livro em <strong>qualquer celular ou computador</strong>, bastando entrar com o mesmo CPF.</p>
+                </div>
 
                 <div class="admin-card">
                     <h3 style="margin-bottom:8px;">Publicar mudanças no código do site</h3>
@@ -432,7 +588,7 @@
                         <button id="nuvem-testar" class="btn btn-contorno">Testar conexão</button>
                         <button id="nuvem-enviar" class="btn btn-primario">Enviar para a nuvem (backup)</button>
                         <button id="nuvem-baixar" class="btn btn-secundario">Baixar da nuvem (restaurar)</button>
-                        <button id="nuvem-backup-completo" class="btn btn-contorno">Enviar backup completo (com vendas)</button>
+                        <button id="nuvem-backup-completo" class="btn btn-contorno">Baixar backup completo (com vendas)</button>
                     </div>
                     <p class="small-note" style="margin-top:12px">
                         <strong>Backup completo</strong> leva tambem contas, bibliotecas e <strong>registro de vendas</strong> (vai na pasta <code>backups/</code> da nuvem). Para restaurar as vendas, baixe o arquivo dessa pasta e use <em>Restaurar backup</em> na aba Publicar / Backup.<br><br>Passo a passo completo em <strong>COMO-USAR-A-NUVEM-GITHUB.md</strong>.
@@ -647,6 +803,14 @@
             await renderBobbies();
             atualizarBotaoLiberar();
             UI.showToast('Bem-vinda de volta! ✨', 'sucesso');
+            /* cofre do token: se o site tem a nuvem integrada, abre a sessão
+               com a senha que a professora acabou de digitar. A senha não é
+               guardada em lugar nenhum — só a sessão de 30 minutos. */
+            if (window.LDA.NuvemProxy) {
+                window.LDA.NuvemProxy.iniciarComSenhaDoFormulario().then(function (ok) {
+                    if (ok) console.log('nuvem integrada: sessão aberta (token no servidor)');
+                }).catch(function () {});
+            }
             const b = document.getElementById('admin-login-btn');
             b.disabled = false; b.textContent = 'Desbloquear Painel';
         }
@@ -754,8 +918,8 @@
         }, 1500);
 
         /* ---------- navegação entre abas ---------- */
-        const abas = { livros: 'view-livros', vendas: 'view-vendas', senhas: 'view-senhas', liberar: 'view-liberar', publicar: 'view-publicar', nuvem: 'view-nuvem' };
-        const botoes = { livros: 'nav-livros', vendas: 'nav-vendas', senhas: 'nav-senhas', liberar: 'nav-liberar', publicar: 'nav-publicar', nuvem: 'nav-nuvem' };
+        const abas = { tutorial: 'view-tutorial', livros: 'view-livros', vendas: 'view-vendas', senhas: 'view-senhas', liberar: 'view-liberar', publicar: 'view-publicar', nuvem: 'view-nuvem' };
+        const botoes = { tutorial: 'nav-tutorial', livros: 'nav-livros', vendas: 'nav-vendas', senhas: 'nav-senhas', liberar: 'nav-liberar', publicar: 'nav-publicar', nuvem: 'nav-nuvem' };
         function mostrarAba(nome) {
             Object.values(abas).forEach(v => document.getElementById(v).style.display = 'none');
             document.getElementById(abas[nome]).style.display = 'block';
@@ -1234,6 +1398,7 @@
                     '<div class="kpi' + (sales.some(s => s.test) ? ' alerta' : '') + '"><b>' +
                     sales.filter(s => s.test).length + '</b><span>venda(s) de teste</span></div>';
             }
+            renderGraficoVendas(sales);
             if (!sales.length) {
                 container.innerHTML = '<p class="text-suave">Nenhuma venda realizada ainda.</p>';
                 return;
@@ -1249,6 +1414,42 @@
                         <td>${new Date(s.date).toLocaleString('pt-BR')}</td>
                         <td>${s.test ? '<span class="estado-pill estado-teste">TESTE</span>' : '<span class="estado-pill estado-ok">Real</span>'}</td>
                     </tr>`).join('') + '</tbody></table>';
+        }
+
+        /* grafico dos ultimos 14 dias em SVG (regra do usuario: SVG, nao canvas) */
+        function renderGraficoVendas(sales) {
+            const alvo = document.getElementById('vendas-grafico');
+            if (!alvo) return;
+            const dias = 14;
+            const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+            const barras = [];
+            for (let i = dias - 1; i >= 0; i--) {
+                const d = new Date(hoje.getTime() - i * 86400000);
+                const doDia = sales.filter(s => {
+                    const v = new Date(s.date); v.setHours(0, 0, 0, 0);
+                    return v.getTime() === d.getTime();
+                });
+                barras.push({ dia: d, qtd: doDia.length, reais: doDia.reduce((a, s) => a + (Number(s.price) || 0), 0) });
+            }
+            const maxQtd = Math.max(1, ...barras.map(b => b.qtd));
+            const W = 640, H = 170, base = H - 34, top = 12;
+            const largura = (W - 16) / barras.length;
+            let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Vendas dos ultimos ' + dias + ' dias" style="max-width:680px">';
+            svg += '<line x1="0" y1="' + base + '" x2="' + W + '" y2="' + base + '" stroke="var(--linha)" stroke-width="2"/>';
+            barras.forEach((b, i) => {
+                const h = b.qtd ? Math.max(4, Math.round((b.qtd / maxQtd) * (base - top - 16))) : 0;
+                const x = 8 + i * largura;
+                const cor = b.qtd ? 'var(--rosa-600)' : 'var(--linha)';
+                svg += '<rect x="' + (x + largura * 0.22).toFixed(1) + '" y="' + (base - h) + '" width="' + (largura * 0.56).toFixed(1) + '" height="' + h + '" rx="4" fill="' + cor + '"><title>' + b.dia.toLocaleDateString('pt-BR') + ': ' + b.qtd + ' venda(s) · ' + UI.formatarPreco(b.reais) + '</title></rect>';
+                if (b.qtd > 0) {
+                    svg += '<text x="' + (x + largura / 2).toFixed(1) + '" y="' + (base - h - 5) + '" text-anchor="middle" font-size="13" font-weight="700" fill="var(--marrom-700)">' + b.qtd + '</text>';
+                }
+                svg += '<text x="' + (x + largura / 2).toFixed(1) + '" y="' + (H - 16) + '" text-anchor="middle" font-size="11" fill="var(--texto-suave)">' + b.dia.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + '</text>';
+            });
+            svg += '</svg>';
+            const total14 = barras.reduce((a, b) => a + b.qtd, 0);
+            alvo.innerHTML = '<div class="admin-card" style="margin-bottom:16px;"><h3 style="color:var(--marrom-700); margin-bottom:4px;">📊 Vendas dos últimos 14 dias</h3>' +
+                '<p class="small-note" style="margin-bottom:12px;">' + total14 + ' venda(s) nesse período · o dia com mais vendas teve ' + maxQtd + '. Passe o mouse na barra para ver o valor.</p>' + svg + '</div>';
         }
 
         /* exporta as vendas em CSV (abre no Excel/Planilhas) */
@@ -1423,11 +1624,17 @@
             nuvemPreencherFormulario(cfg);
             const st = document.getElementById('nuvem-status');
             if (!st) return;
+            const linhaCofre = (window.LDA.NuvemProxy && window.LDA.NuvemProxy.statusHtml()) || '';
             if (!cfg.token) {
-                st.innerHTML = '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
-                    '<span class="estado-pill estado-pendente">falta só o token de acesso (cole abaixo)</span></div>';
+                const dica = (window.LDA.NuvemProxy && window.LDA.NuvemProxy.temCofre())
+                    ? 'nuvem integrada ao site: na hora de publicar é só confirmar a senha (o token fica no servidor)'
+                    : 'falta só o token de acesso (cole abaixo)';
+                st.innerHTML = '<div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:8px;">' + linhaCofre + '</div>' +
+                    '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+                    '<span class="estado-pill estado-pendente">' + window.LDA.UI.esc(dica) + '</span></div>';
                 return;
             }
+            if (linhaCofre) st.innerHTML = '<div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:8px;">' + linhaCofre + '</div>';
             st.innerHTML = '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
                 '<span class="estado-pill estado-ok">configurada: ' + window.LDA.UI.esc(cfg.dono + '/' + cfg.repositorio) + '</span>' +
                 (cfg.ultimoEnvio ? '<span class="estado-pill estado-ok">último envio: ' + window.LDA.UI.esc(new Date(cfg.ultimoEnvio).toLocaleString('pt-BR')) + '</span>' : '') +
@@ -1560,26 +1767,22 @@
         });
 
         document.getElementById('nuvem-backup-completo').addEventListener('click', async () => {
-            if (!confirm('Enviar o backup COMPLETO para a nuvem (contas, bibliotecas e vendas)? Fica na pasta backups/ do repositorio.')) return;
+            if (!confirm('Enviar o backup COMPLETO para a nuvem (contas, bibliotecas e vendas)? Baixa para o seu computador (contas e vendas não podem ficar no repositório, que é público).')) return;
             estadoBotoesNuvem(true, 'Montando o backup completo…');
             try {
                 const cfg = G.salvarCfg(nuvemLerFormulario());
                 if (!cfg.dono || !cfg.repositorio || !cfg.token) throw new Error('Preencha dono, repositório e token.');
                 const backup = await API.exportarBackup();
-                const nome = 'backups/backup-completo.json';   /* sempre o MESMO nome: só a versão final */
-                const r = await G.enviar(cfg, [{ nome: nome, dados: JSON.stringify(backup) }], 'Backup completo (contas, bibliotecas e vendas) — ' + new Date().toLocaleString('pt-BR'));
-                /* apaga os backups com data das versões antigas (não pesar à toa) */
-                try {
-                    const lim = await G.limparPasta(cfg, 'backups', ['backup-completo.json']);
-                    if (lim.apagados.length) UI.showToast(lim.apagados.length + ' backup(s) antigo(s) apagado(s) da nuvem.', 'aviso');
-                } catch (eLim) { /* limpeza falhou não derruba o backup */ }
+                /* o repositório agora é PUBLICO (o site puxa os livros dele):
+                   contas e vendas NÃO podem ficar lá. O backup completo vai
+                   para o COMPUTADOR da professora — é o lugar seguro. */
+                baixarArquivo('backup-completo-livrinhos-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(backup), 'application/json');
                 document.getElementById('nuvem-status').innerHTML =
                     '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
-                    '<span class="estado-pill estado-ok">backup completo enviado</span>' +
-                    '<span class="estado-pill estado-ok">' + window.LDA.UI.esc(nome) + '</span>' +
-                    '<span class="estado-pill estado-ok">' + r.arquivos + ' arquivo(s) · commit ' + window.LDA.UI.esc(r.commit) + '</span>' +
+                    '<span class="estado-pill estado-ok">backup completo baixado</span>' +
+                    '<span class="estado-pill estado-ok">' + backup.usuarios.length + ' conta(s) · ' + backup.vendas.length + ' venda(s) · ' + backup.biblioteca.length + ' compra(s)</span>' +
                     '</div>';
-                UI.showToast('Backup completo (com vendas) na nuvem!', 'sucesso');
+                UI.showToast('Backup completo (com vendas) baixado para o seu computador!', 'sucesso');
             } catch (err) {
                 document.getElementById('nuvem-status').innerHTML = '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
                     '<span class="estado-pill estado-pendente">' + window.LDA.UI.esc(err.message) + '</span></div>';
@@ -1658,7 +1861,7 @@
                 baixarArquivo('pacote-publicacao.zip', new Blob([zip], { type: 'application/zip' }));
                 UI.showToast('Pacote baixado! Descompacte e copie por cima da pasta do site.', 'sucesso');
                 /* publicar na nuvem atualiza o site para todo mundo: confirma antes */
-                if (confirm('Publicar agora no site? (confirmação FINAL)\n\nO catálogo e os arquivos de livro serão enviados e TODOS que acessarem verão a atualização (leva 1-2 minutos). Confirma?')) {
+                if (confirm('Publicar agora no site? (confirmação FINAL)\n\nO catálogo e os arquivos de livro vão para o GitHub e o site puxa eles — todos verão em 1-2 minutos, sem refazer o site. Confirma?')) {
                     await publicarEnviarParaNuvem();
                 } else {
                     UI.showToast('Pacote baixado, mas NADA foi publicado. Use "Concluir publicação" quando quiser publicar.', 'aviso');
@@ -1733,17 +1936,36 @@
                 (removerPub.length
                     ? '• ' + removerPub.length + ' arquivo(s) serão REMOVIDOS do site: ' + removerPub.join(', ') + '\n'
                     : '• nenhuma remoção\n') +
-                '\nAo confirmar, o site é refeito pela hospedagem e TODOS que acessarem verão a mudança (leva 1 ou 2 minutos).';
+                '\nAo confirmar, o arquivo vai para o GitHub e o site puxa ele automaticamente — TODOS que acessarem verão a mudança em 1 ou 2 minutos, SEM refazer o site (deploy so acontece quando o código muda).';
             if (!confirm(resumo)) return;
             estadoBotoesNuvem(true, 'Publicando no site…');
             const pacote = [{ nome: 'js/catalogo-dados.js', dados: pub.catalogo }];
             for (const item of pub.itens) pacote.push({ nome: item.caminho, dados: item.conteudo });
             const r = await G.enviar(cfg, pacote, 'Publicação do painel — ' + new Date().toLocaleString('pt-BR'), { remover: removerPub });
             await API.concluirPublicacao();
-            UI.showToast('PUBLICADO! (' + r.arquivos + ' arquivo(s), commit ' + r.commit + ') O site está sendo atualizado para todos — espere 1-2 minutos e confira.', 'sucesso');
+            UI.showToast('PUBLICADO! (' + r.arquivos + ' arquivo(s), commit ' + r.commit + ') O site puxa do GitHub: todos veem em 1-2 minutos, sem refazer o site.', 'sucesso');
             renderPublicarStatus();
             renderBooks();
         }
+        document.getElementById('atalho-tutorial').addEventListener('click', () => mostrarAba('tutorial'));
+        document.getElementById('publicar-registro').addEventListener('click', async () => {
+            const cfg = G.lerCfg();
+            if (!cfg.token || !G.configurado()) { UI.showToast('A nuvem não está configurada (falta o token).', 'erro'); return; }
+            if (!confirm('Publicar o REGISTRO DE VENDAS (por CPF)?\n\nIsso manda para o GitHub a lista de quem comprou o quê (só CPF + livro + data — sem e-mail nem senha). Assim a pessoa que comprou ve os livros dela em qualquer celular ou computador.\n\nConfirma?')) return;
+            estadoBotoesNuvem(true, 'Publicando o registro de vendas…');
+            try {
+                const reg = await API.gerarRegistroPublico();
+                const texto = '/* Arquivo gerado pelo painel da Area Restrita - NAO EDITAR A MAO. */\n' +
+                    'window.LDA_REGISTRO = ' + JSON.stringify(reg, null, 1) + ';\n';
+                const r = await G.enviar(cfg, [{ caminho: 'js/registro-dados.js', conteudo: texto }], 'Registro de vendas por CPF — ' + new Date().toLocaleString('pt-BR'));
+                UI.showToast('Registro publicado! (' + reg.biblioteca.length + ' compra(s), ' + reg.vendas.length + ' venda(s)) — todo mundo vê em 1-2 min, sem refazer o site.', 'sucesso');
+            } catch (e) {
+                UI.showToast('Não foi possível publicar o registro: ' + e.message, 'erro');
+            }
+            estadoBotoesNuvem(false);
+        });
+        const btImprimir = document.getElementById('imprimir-tutorial');
+        if (btImprimir) btImprimir.addEventListener('click', () => window.print());
         document.getElementById('concluir-publicacao').addEventListener('click', async () => {
             const btn = document.getElementById('concluir-publicacao');
             btn.disabled = true; btn.textContent = 'Publicando…';

@@ -102,10 +102,107 @@ const _cacheConteudo = new Map();
  */
 const _cacheItens = new Map();
 
-function _urlItemDados(pasta, slug) {
+function _gitBruto() {
+    /* override manual/teste: string vazia = desliga a puxada do git. */
+    const ov = window.LDA_GIT_BRUTO;
+    if (typeof ov === 'string') return ov.replace(/\/$/, '');
+    /* a puxada do git so vale no site HOSPEDADO: em file:// (duplo clique) e
+       em localhost (testes) os arquivos locais sao a verdade — senao o site
+       puxaria o catálogo do GitHub onde os testes esperam o local. */
+    if (!_hospedado()) return '';
+    const c = window.LDA.CONFIG && window.LDA.CONFIG.NUVEM;
+    return (c && c.bruto) ? String(c.bruto).replace(/\/$/, '') : '';
+}
+
+/* ---------- FONTES DE DADOS (a prova de falha de rede) ----------
+   O catálogo e os livros vivem no repositório público. Para um livro
+   NUNCA falhar por causa de rede (operadoras de celular bloqueiam o
+   endereço do GitHub com frequência), cada dado é buscado em até 3
+   fontes, nesta ordem, pulando para a próxima quando uma falha:
+     1. o repositório (raw.githubusercontent) — a fonte da verdade;
+     2. o espelho jsDelivr (CDN independente, a MESMA pasta do repo);
+     3. a cópia publicada junto com o site (sempre alcançável).
+   O catálogo tem ainda a 4ª fonte: o arquivo embutido no código. */
+function _hospedado() {
     try {
-        return new URL('../data/' + pasta + '/' + slug + '.js', BASE_JS).href;
-    } catch (e) { return ''; }
+        const hosp = String(location.hostname || '');
+        if (location.protocol === 'file:' || hosp === 'localhost' || hosp === '127.0.0.1' || hosp === '') return false;
+    } catch (e) { return false; }
+    return true;
+}
+
+/* espelho independente (jsDelivr): já vem da config; sem ela, deriva do bruto */
+function _espelhoGit() {
+    if (!_hospedado()) return '';
+    const c = window.LDA.CONFIG && window.LDA.CONFIG.NUVEM;
+    if (c && c.espelho) return String(c.espelho).replace(/\/$/, '');
+    const bruto = _gitBruto();
+    if (!bruto) return '';
+    const m = bruto.match(/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)/);
+    return m ? ('https://cdn.jsdelivr.net/gh/' + m[1] + '/' + m[2] + '@' + m[3]) : '';
+}
+
+/* bases na ordem de preferência (sem repetir) */
+function _basesGit() {
+    const lista = [];
+    const b = _gitBruto();
+    const e = _espelhoGit();
+    if (b) lista.push(b);
+    if (e && e !== b) lista.push(e);
+    return lista;
+}
+
+function _urlLocalItem(pasta, slug) {
+    try { return new URL('../data/' + pasta + '/' + slug + '.js', BASE_JS).href; } catch (e) { return ''; }
+}
+
+function _urlItemDados(pasta, slug) {
+    /* 1a fonte: o repositório (livro novo/atualizado aparece para todo mundo
+        sem refazer o site); 2a: o espelho; 3a: a cópia do próprio site. */
+    for (const base of _basesGit()) {
+        try {
+            return new URL('data/' + pasta + '/' + slug + '.js', base + '/').href;
+        } catch (e) { /* tenta a próxima */ }
+    }
+    return _urlLocalItem(pasta, slug);
+}
+
+/* TODAS as fontes de um item, na ordem — usada quando a primeira falha */
+function _urlsItemDados(pasta, slug) {
+    const urls = [];
+    for (const base of _basesGit()) {
+        try { urls.push(new URL('data/' + pasta + '/' + slug + '.js', base + '/').href); } catch (e) { /* ignora */ }
+    }
+    const local = _urlLocalItem(pasta, slug);
+    if (local) urls.push(local);
+    return urls;
+}
+
+/* fetch com tempo limite: rede travada não pode segurar o site */
+async function _fetchTextoLimite(url, ms) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => { try { ctl.abort(); } catch (e) {} }, ms || 9000);
+    try {
+        const r = await fetch(url, { cache: 'no-store', signal: ctl.signal });
+        if (!r || !r.ok) return null;
+        return await r.text();
+    } catch (e) { return null; }
+    finally { clearTimeout(timer); }
+}
+
+/* primeiro texto que responder entre as fontes do repositório */
+async function _textoDoGit(arquivo, ms) {
+    const urls = [];
+    const b = _gitBruto();
+    if (b) urls.push(b + '/' + arquivo + '?v=' + Date.now());
+    const e = _espelhoGit();
+    if (e) urls.push(e + '/' + arquivo);
+    try { urls.push(new URL(arquivo, BASE_JS).href); } catch (x) { /* ignora */ }
+    for (const u of urls) {
+        const t = await _fetchTextoLimite(u, ms || 9000);
+        if (t && t.indexOf('window.LDA_') >= 0) return t;
+    }
+    return null;
 }
 
 function _carregarScript(url) {
@@ -126,12 +223,16 @@ async function _carregarItem(pasta, slug, global) {
     const chave = pasta + '/' + slug;
     if (_cacheItens.has(chave)) return _cacheItens.get(chave);
     const promessa = (async () => {
-        const url = _urlItemDados(pasta, slug);
-        if (!url) return null;
-        const ok = await _carregarScript(url);
-        if (!ok) return null;
-        const mapa = window[global] || {};
-        return mapa[slug] || null;
+        /* uma fonte só não pode derrubar o livro: tenta repositório, espelho
+           e a cópia do site, nesta ordem, até uma responder com o item */
+        for (const url of _urlsItemDados(pasta, slug)) {
+            const ok = await _carregarScript(url);
+            if (!ok) continue;
+            const mapa = window[global] || {};
+            const item = mapa[slug] || null;
+            if (item) return item;
+        }
+        return null;
     })();
     _cacheItens.set(chave, promessa);
     return promessa;
@@ -307,7 +408,114 @@ const API = {
 
     async _boot() {
         await this._migrarLegado();
+        await this._puxarCatalogoDoGit();
+        await this._puxarRegistroDoGit();
         await this._sincronizarCatalogoOficial();
+    },
+
+    /* REGISTRO PUBLICO (biblioteca/vendas por CPF) direto do GitHub: a pessoa
+       que comprou ve os livros dela em QUALQUER dispositivo. Nao tem e-mail nem
+       senha — so CPF + livro + data (dados de cliente nao vao pro repo publico). */
+    async _puxarRegistroDoGit() {
+        const bruto = _gitBruto();
+        if (!bruto) return;
+        try {
+            const txt = await _textoDoGit('js/registro-dados.js');
+            if (!txt) return;
+            const m = txt.match(/window.LDA_REGISTRO = ([\s\S]*?);\s*$/);
+            if (!m) return;
+            const reg = JSON.parse(m[1]);
+            if (!reg) return;
+            let novasBiblio = 0, novasVendas = 0;
+
+            /* usuarios por CPF (para ligar a compra a conta certa em qualquer aparelho) */
+            const usuarios = (await DB.todosUsuarios()).filter(Boolean);
+            const porCPF = {};
+            for (const u of usuarios) { const c = _soDigitos(u.cpf || u.cpfMascara || ''); if (c) porCPF[c] = u; }
+
+            /* biblioteca: entrada por CPF */
+            for (const b of (reg.biblioteca || [])) {
+                const cpf = _soDigitos(b.cpf || '');
+                const user = cpf ? porCPF[cpf] : null;
+                if (!user) continue;
+                const minhas = await DB.bibliotecaDoUsuario(user.id);
+                const tem = minhas.some(i => String(i.bookId) === String(b.bookId));
+                if (!tem) {
+                    await DB.salvarItemBiblioteca({
+                        id: 'bib-' + cpf + '-' + b.bookId, bookId: String(b.bookId), userId: user.id,
+                        date: b.date || new Date().toISOString(),
+                    });
+                    novasBiblio++;
+                }
+            }
+
+            /* vendas (KPIs do painel) */
+            const vendas = await DB.todasVendas();
+            for (const v of (reg.vendas || [])) {
+                const tem = vendas.some(x => String(x.bookId) === String(v.bookId) && _soDigitos(x.cpf || '') === _soDigitos(v.cpf || '') && String(x.date).slice(0,19) === String(v.date).slice(0,19));
+                if (!tem) {
+                    await DB.salvarVenda({
+                        id: 'v-' + _soDigitos(v.cpf || '') + '-' + v.bookId + '-' + String(v.date).slice(0,19),
+                        bookId: String(v.bookId), userId: v.cpf ? ('cpf:' + _soDigitos(v.cpf)) : 'desconhecido',
+                        cpf: _soDigitos(v.cpf || ''), titulo: v.titulo || '', price: Number(v.price) || 0,
+                        date: v.date || new Date().toISOString(), test: !!v.teste,
+                    });
+                    novasVendas++;
+                }
+            }
+            if (novasBiblio || novasVendas) {
+                try { window.dispatchEvent(new Event('catalogo-alterado')); } catch (e) {}
+            }
+        } catch (e) { /* sem internet ou sem registro: segue com o que tem */ }
+    },
+
+    /* monta o registro PUBLICO a partir deste navegador (painel -> publicar) */
+    async gerarRegistroPublico() {
+        const usuarios = (await DB.todosUsuarios()).filter(Boolean);
+        const cpfDoUser = {};
+        for (const u of usuarios) { cpfDoUser[String(u.id)] = _soDigitos(u.cpf || u.cpfMascara || ''); }
+        const biblioteca = [];
+        for (const b of (await DB.todaBiblioteca()).filter(Boolean)) {
+            const cpf = cpfDoUser[String(b.userId)] || '';
+            if (!cpf) continue;
+            biblioteca.push({ cpf: cpf, bookId: String(b.bookId), date: b.date || null });
+        }
+        const vendas = [];
+        for (const v of (await DB.todasVendas()).filter(Boolean)) {
+            const cpf = _soDigitos(v.cpf || '');
+            if (!cpf) continue;
+            vendas.push({ cpf: cpf, bookId: String(v.bookId), titulo: v.titulo || '', price: Number(v.price) || 0, date: v.date || null, teste: !!v.test });
+        }
+        const sync = (await KV.get('catalogo_sync')) || { versao: 0 };
+        const versao = Math.max(Number(sync.versao) || 0, Number(await KV.get('catalogo_versao_local')) || 0, 1) + 1;
+        return {
+            versao,
+            atualizadoEm: new Date().toISOString(),
+            biblioteca,
+            vendas,
+        };
+    },
+
+    /* catálogo fresquinho do GitHub: adicionar/remover livro no painel muda
+       este arquivo, e o site mostra a mudanca em 1-2 min para todo mundo —
+       sem deploy nenhum. Sem internet/arquivo: fica com o que ja tem. */
+    async _puxarCatalogoDoGit() {
+        const bruto = _gitBruto();
+        if (!bruto) return;
+        /* ?v=: o CDN guarda o arquivo por minutos; o parâmetro novo força a
+           resposta fresquinha logo após publicar. Falha numa fonte = tenta a
+           próxima (espelho, cópia do site) antes de desistir. */
+        const txt = await _textoDoGit('js/catalogo-dados.js');
+        if (!txt) return;
+        try {
+            const m = txt.match(/window\.LDA_CATALOGO = ([\s\S]*?);\s*$/);
+            if (!m) return;
+            const novo = JSON.parse(m[1]);
+            if (novo && Array.isArray(novo.livros)) {
+                const atual = window.LDA_CATALOGO || { versao: 0 };
+                if (Number(novo.versao) >= Number(atual.versao || 0)) window.LDA_CATALOGO = novo;
+            }
+        } catch (e) { /* estranho demais: segue com o catálogo embutido */ }
     },
 
     /* migra contas antigas do localStorage para o IndexedDB */

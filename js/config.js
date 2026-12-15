@@ -61,6 +61,15 @@ const CONFIG = {
         repositorio: 'livrinhos-da-andrea-dados',
         ramo: 'main',
         pasta: '',
+        /* repositório PUBLICO: o site puxa catálogo e livros DAQUI em tempo
+           real. Adicionar/remover livro = arquivo novo no git = todo mundo vê
+           em 1-2 min, SEM refazer o site (deploy só quando o código muda). */
+        bruto: 'https://raw.githubusercontent.com/projetovilapr-a11y/livrinhos-da-andrea-dados/main',
+        /* espelho independente (CDN jsDelivr): a MESMA pasta do repositório,
+           em outro endereço. Se a internet da pessoa bloquear o
+           raw.githubusercontent (acontece muito no celular), o site tenta o
+           espelho e o livro continua abrindo — atualizado igual. */
+        espelho: 'https://cdn.jsdelivr.net/gh/projetovilapr-a11y/livrinhos-da-andrea-dados@main',
     },
 
     // Segredos de criptografia (mude apenas antes da primeira publicação)

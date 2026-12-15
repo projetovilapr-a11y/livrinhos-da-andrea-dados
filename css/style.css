@@ -1058,3 +1058,15 @@ html { scroll-behavior: smooth; }
 
 /* ---- imagens: nunca estourar o card ---- */
 .book-card img { background: var(--creme-200); }
+
+/* ================= IMPRESSAO ================= */
+@media print {
+  /* so o conteudo util sai no papel: some menu, botoes e navegacao */
+  .admin-sidebar, .admin-nav-item, .btn, button, #nav-trancar, .pular-para-conteudo { display: none !important; }
+  .admin-main { padding: 0 !important; }
+  .admin-container { display: block !important; }
+  #view-tutorial { display: block !important; }   /* o tutorial imprime inteiro */
+  .admin-card { break-inside: avoid; border: 1px solid #999 !important; margin-bottom: 10px !important; }
+  body { background: #fff !important; }
+  a { text-decoration: none !important; color: #000 !important; }
+}

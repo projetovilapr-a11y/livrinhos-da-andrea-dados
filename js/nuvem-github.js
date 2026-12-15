@@ -252,7 +252,16 @@ const GitHub = {
     async listar(cfgEntrada, pastaRel) {
         const cfg = cfgEntrada || lerCfg();
         const caminho = (_pasta(cfg) + String(pastaRel || '').replace(/^\/+|\/+$/g, '')).replace(/^\/+|\/+$/g, '');
-        const lista = await _req(cfg, _repo(cfg) + '/contents/' + encodeURIComponent(caminho) + '?ref=' + encodeURIComponent(cfg.ramo || 'main'), null, 'a pasta ' + (pastaRel || 'raiz'));
+        let lista;
+        try {
+            lista = await _req(cfg, _repo(cfg) + '/contents/' + encodeURIComponent(caminho) + '?ref=' + encodeURIComponent(cfg.ramo || 'main'), null, 'a pasta ' + (pastaRel || 'raiz'));
+        } catch (e) {
+            /* 404 = a pasta ainda nao existe no repositorio (ex.: data/bobbies
+               depois de esvaziar o catalogo). Isso e lista VAZIA, nao erro:
+               sem isso a publicacao inteira morria com "Nao encontrei a pasta". */
+            if (/404/.test(e.message)) return [];
+            throw e;
+        }
         if (!Array.isArray(lista)) return [];
         return lista.filter((f) => f.type === 'file').map((f) => f.name);
     },
