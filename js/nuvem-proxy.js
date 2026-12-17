@@ -273,7 +273,22 @@ var Proxy = {
 };
 
 /* descoberta automática: o painel abre e já sabe se o cofre existe */
-ping();
+ping().then(function () {
+    /* com o cofre ativo, o token NÃO precisa mais existir no navegador:
+       apaga o que estiver salvo (o token agora só mora no servidor) */
+    if (!estado.disponivel) return;
+    try {
+        const G0 = window.LDA && window.LDA.GitHub;
+        if (G0 && typeof G0.lerCfg === 'function' && typeof G0.salvarCfg === 'function') {
+            const cfg = G0.lerCfg();
+            if (cfg && cfg.token && cfg.token !== '__proxy__') {
+                G0.salvarCfg({ dono: cfg.dono, repositorio: cfg.repositorio, ramo: cfg.ramo, pasta: cfg.pasta, token: '' });
+                console.log('token removido do navegador: agora ele só existe no servidor');
+            }
+        }
+    } catch (e) { /* silencioso */ }
+});
+
 window.LDA = window.LDA || {};
 window.LDA.NuvemProxy = Proxy;
 

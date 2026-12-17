@@ -1,37 +1,53 @@
 # ------------------------------------------------------------------
-# Cache dos arquivos do site
+# CACHE (o nome do arquivo NÃO muda quando a professora publica:
+# a publicação sobrescreve o mesmo arquivo, então o cache TEM de ser
+# curtinho — senão quem já entrou fica vendo catálogo/livro velho)
 # ------------------------------------------------------------------
 
 /*
+  # --- segurança de transporte e janela (15/12/2026) ---
+  Strict-Transport-Security: max-age=300; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
 
-# catálogo e conteúdo dos livros/Bobbies: o nome do arquivo NÃO muda quando
-# a professora publica (a publicação sobrescreve o mesmo arquivo), então o
-# cache TEM de ser curtinho — senão quem já entrou no site fica até uma semana
-# vendo o catálogo velho e até um ano lendo o livro antigo.
+  # funções do navegador que o site NUNCA usa
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+  # isolamento entre abas/origens
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-site
+  X-Permitted-Cross-Domain-Policies: none
+
+  # CSP mínima que NÃO quebra o site (sem script/style inline proibido):
+  # sem plugins, sem <base> injection, ninguém emoldura o site.
+  # A CSP completa (script-src 'self') vem depois, em Report-Only.
+  Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+# fontes próprias: um mês (nunca mudam; esta regra vem antes das de dados de propósito)
+/assets/fonts/*
+  Cache-Control: public, max-age=2592000, immutable
+
+# catálogo e conteúdo dos livros/Bobbies: sempre fresco
 /data/*
   Cache-Control: public, max-age=300, must-revalidate
 
-# codigo e estilo: uma semana (o Netlify revalida rapido)
+# código e estilo: uma semana (com revalidação em 1 dia)
 /js/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 
-/* o catálogo tem de estar SEMPRE fresco: a publicação sobrescreve este mesmo
-   arquivo, e cache longo = visitante vendo a lista de livros velha por dias.
-   (vem DEPOIS da regra genérica: o Netlify aplica a última que casa) */
+# o catálogo tem de estar SEMPRE fresco (vem depois da regra genérica)
 /js/catalogo-dados.js
   Cache-Control: public, max-age=0, must-revalidate
 
 /css/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 
-# imagens: um mes
+# imagens: um mês
 /assets/*
   Cache-Control: public, max-age=2592000
 
-# paginas: sempre fresh (para aparecer o catalogo novo na hora)
+# páginas: sempre fresh (para aparecer o catálogo novo na hora)
 /index.html
   Cache-Control: public, max-age=0, must-revalidate
 

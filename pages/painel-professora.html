@@ -23,9 +23,6 @@
     <!-- ===== /SEO ===== -->
     <script src="../js/protecao.js" defer></script>
     <link rel="stylesheet" href="../css/style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="../assets/img/favicon.png">
     <style>
         .admin-container {
@@ -129,6 +126,7 @@
     <script src="../js/verificacao.js"></script>
     <script src="../js/nuvem-manifest.js?v=2"></script>
     <script src="../js/nuvem-github.js"></script>
+    <script src="../js/tentativas.js?v=1"></script>
     <script src="../js/nuvem-proxy.js?v=2"></script>
     <script src="../js/catalogo-dados.js"></script>
     <script src="../js/zip.js"></script>
@@ -771,6 +769,11 @@
             e.preventDefault();
             const btn = document.getElementById('admin-login-btn');
             btn.disabled = true; btn.textContent = 'Verificando…';
+            /* trava de tentativas: 5 erros = 5 minutos (o servidor também limita por IP) */
+            if (window.LDA.Tentativas && window.LDA.Tentativas.bloqueado()) {
+                UI.showToast('Muitas tentativas erradas: espere ' + window.LDA.Tentativas.esperaMin() + ' minuto(s) e tente de novo.', 'erro');
+                return;
+            }
             try {
                 /* SÓ valida a senha — a sessão (e o painel) só abre depois do código do e-mail */
                 await API.validarSenhaAdmin([
@@ -778,6 +781,7 @@
                     document.getElementById('p2').value,
                     document.getElementById('p3').value,
                 ]);
+                if (window.LDA.Tentativas) window.LDA.Tentativas.registrar(true);
                 /* senha correta: sem verificação por e-mail -> entra direto (criando a sessão) */
                 if (!window.LDA.Verificacao.ativo()) {
                     await API.loginAdmin([
@@ -791,7 +795,9 @@
                 /* com verificação: pede o código por e-mail */
                 await pedirVerificacao();
             } catch (err) {
-                UI.showToast(err.message, 'erro');
+                if (window.LDA.Tentativas) window.LDA.Tentativas.registrar(false);
+                var quantas = window.LDA.Tentativas && !window.LDA.Tentativas.bloqueado() ? ' (' + (5 - Math.max(0, (JSON.parse(localStorage.getItem('lda_tentativas_login') || '{"erros":[]}').erros || []).length)) + ' tentativa(s) restante(s))' : '';
+                UI.showToast(err.message + quantas, 'erro');
                 btn.disabled = false; btn.textContent = 'Desbloquear Painel';
             }
         });

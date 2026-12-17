@@ -23,9 +23,6 @@
     <!-- ===== /SEO ===== -->
     <script src="../js/protecao.js" defer></script>
     <link rel="stylesheet" href="../css/style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="../assets/img/favicon.png">
     <style>
         .auth-toggle {
@@ -99,7 +96,13 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primario" style="width:100%; font-size:1.2rem;" id="auth-btn">Entrar</button>
+            <div id="campo-responsavel" class="form-group" style="display:none; background:#fff8ec; border:2px solid #f0c987; border-radius:12px; padding:12px 14px;">
+        <label style="display:flex; gap:10px; align-items:flex-start; font-size:.92rem; cursor:pointer; margin:0;">
+          <input type="checkbox" id="reg-responsavel" style="width:22px; height:22px; margin-top:2px; flex:none;">
+          <span>Declaro que sou <strong>maior de 18 anos</strong> (pai, mãe ou responsável legal) e que os dados informados são meus. A conta e as compras dos livros infantis são feitas pelo responsável.</span>
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primario" style="width:100%; font-size:1.2rem;" id="auth-btn">Entrar</button>
         </form>
 
         <div class="auth-toggle">
@@ -175,6 +178,21 @@
             }
         });
 
+/* maior de 18: o checkbox aparece só no cadastro (junto do CPF) */
+        function ajustarResponsavel() {
+          const campo = document.getElementById('campo-responsavel');
+          const cpfBox = document.getElementById('reg-cpf');
+          if (campo && cpfBox) campo.style.display = cpfBox.offsetParent ? 'block' : 'none';
+        }
+        const cpfObserver = new MutationObserver(ajustarResponsavel);
+        const observarCpf = () => {
+          const c = document.getElementById('reg-cpf');
+          if (c && c.parentNode) { cpfObserver.observe(c.parentNode, { childList: true, subtree: true }); ajustarResponsavel(); }
+          else setTimeout(observarCpf, 300);
+        };
+        observarCpf();
+        ajustarResponsavel();
+
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('auth-email').value.trim();
@@ -186,8 +204,15 @@
                     await API.login(email, password);
                 } else {
                     const name = document.getElementById('reg-name').value;
-                    const cpf = document.getElementById('reg-cpf').value;
-                    await API.register({ name, email, password, cpf });
+            const cpf = document.getElementById('reg-cpf').value;
+            const resp = document.getElementById('reg-responsavel');
+            if (resp && !resp.checked) {
+              UI.showToast('Confirme que você é maior de 18 anos (ou o responsável legal) para criar a conta.', 'erro');
+              if (resp.parentNode) resp.parentNode.style.outline = '2px solid #e06060';
+              authBtn.disabled = false;
+              return;
+            }
+            await API.register({ name, email, password, cpf });
                     UI.showToast('Conta criada! Bem-vindo(a) à Vila!', 'sucesso');
                 }
                 const destino = sessionStorage.getItem('lda_redirect');
@@ -201,5 +226,6 @@
     
 })();
 </script>
+    <script src="../js/aviso-cookies.js?v=1" defer></script>
 </body>
 </html>

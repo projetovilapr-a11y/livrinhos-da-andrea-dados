@@ -1,3 +1,21 @@
+/* fontes proprias — antes era Google Fonts: cada visita mandava o IP do leitor para o Google.
+   Gerado em 15/12/2026 (subset latin cobre PT-BR inteiro; fontes variaveis = 1 arquivo por familia). */
+@font-face {
+    font-family: 'Fredoka';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('../assets/fonts/fredoka.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Nunito';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('../assets/fonts/nunito.woff2') format('woff2');
+}
+
 :root {
   /* BASE — fundos e superfícies (papel/creme: a base continua quente) */
   --creme-50:  #FFFCF5;  /* fundo de páginas limpas (catálogo, biblioteca, livro) */
