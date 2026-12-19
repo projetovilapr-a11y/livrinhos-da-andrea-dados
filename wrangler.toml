@@ -1,0 +1,9 @@
+name = "viladossentimentos"
+compatibility_date = "2026-12-16"
+
+[build]
+command = ""
+destination_dir = "."
+
+[functions]
+directory = "functions"
